@@ -2,5 +2,20 @@
   "titulo": "Biblioteca de Áudio",
   "descricao": "Artigos, emails e resumos de livros para ouvir no carro.",
   "feed": "https://macoutinho-hub.github.io/biblioteca-audio/feed.xml",
-  "episodios": []
+  "episodios": [
+    {
+      "id": "2026-12-04-europeus-de-portimao-vao-ser-maior-evento-de-sempre-de-xadre",
+      "ficheiro": "audios/2026-12-04-europeus-de-portimao-vao-ser-maior-evento-de-sempre-de-xadre.mp3",
+      "url": "https://macoutinho-hub.github.io/biblioteca-audio/audios/2026-12-04-europeus-de-portimao-vao-ser-maior-evento-de-sempre-de-xadre.mp3",
+      "mime": "audio/mpeg",
+      "bytes": 799056,
+      "segundos": 133,
+      "duracao": "2:13",
+      "titulo": "Europeus de Portimão vão ser \"maior evento de sempre de xadrez\" em Portugal",
+      "descricao": "Mais Modalidades Europeus de Portimão vão ser \"maior evento de sempre de xadrez\" em Portugal Os três Campeonatos da Europa, que se disputam a partir de sábado em Portimão, vão ser \"o maior evento de sempre de xadrez em Portugal\", disse hoje o presidente da Federação Portuguesa…",
+      "tipo": "artigo",
+      "fonte": "rtp.pt — Rádio e Televisão de Portugal",
+      "data": "2026-12-04T14:46:07+00:00"
+    }
+  ]
 }
