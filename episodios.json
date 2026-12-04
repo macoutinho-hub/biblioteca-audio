@@ -4,6 +4,20 @@
   "feed": "https://macoutinho-hub.github.io/biblioteca-audio/feed.xml",
   "episodios": [
     {
+      "id": "2026-12-04-estudo-alerta-para-atrasos-no-diagnostico-de-alzheimer-e-fal",
+      "ficheiro": "audios/2026-12-04-estudo-alerta-para-atrasos-no-diagnostico-de-alzheimer-e-fal.mp3",
+      "url": "https://macoutinho-hub.github.io/biblioteca-audio/audios/2026-12-04-estudo-alerta-para-atrasos-no-diagnostico-de-alzheimer-e-fal.mp3",
+      "mime": "audio/mpeg",
+      "bytes": 554400,
+      "segundos": 92,
+      "duracao": "1:32",
+      "titulo": "Estudo alerta para atrasos no diagnóstico de Alzheimer e falta de consultas especializadas no SNS",
+      "descricao": "Um estudo nacional desenvolvido pelo grupo de Estudos do Envelhecimento Cerebral e Demências alerta para os atrasos no diagnóstico da doença de Alzheimer e para a falta de consultas especializadas no Serviço Nacional de Saúde. Este estudo revela que só 17 hospitais do SNS têm…",
+      "tipo": "artigo",
+      "fonte": "rtp.pt — Rádio e Televisão de Portugal",
+      "data": "2026-12-04T15:02:19+00:00"
+    },
+    {
       "id": "2026-12-04-europeus-de-portimao-vao-ser-maior-evento-de-sempre-de-xadre",
       "ficheiro": "audios/2026-12-04-europeus-de-portimao-vao-ser-maior-evento-de-sempre-de-xadre.mp3",
       "url": "https://macoutinho-hub.github.io/biblioteca-audio/audios/2026-12-04-europeus-de-portimao-vao-ser-maior-evento-de-sempre-de-xadre.mp3",
