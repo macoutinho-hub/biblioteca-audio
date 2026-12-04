@@ -1,0 +1,10 @@
+{
+  "titulo": "Biblioteca de Áudio",
+  "descricao": "Artigos, emails e resumos de livros para ouvir no carro.",
+  "autor": "Marco Coutinho",
+  "idioma": "pt-PT",
+  "base_url": "",
+  "capa": "capa.png",
+  "voz": "pt-PT-RaquelNeural",
+  "voz_alternativa": "pt-PT-DuarteNeural"
+}

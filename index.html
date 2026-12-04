@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biblioteca de Áudio</title>
+<link rel="alternate" type="application/rss+xml" title="Biblioteca de Áudio" href="feed.xml">
+<link rel="icon" href="capa.png">
+<link rel="apple-touch-icon" href="capa.png">
+<meta name="theme-color" content="#14161a">
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#fff; --ink:#1b1c1f; --mute:#6b6d72; --line:#e4e1d9;
+    --accent:#c8553d; --accent-ink:#fff; --chip:#ece9e1;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14161a; --card:#1d2025; --ink:#eceae5; --mute:#9a9ca1; --line:#2b2f35; --chip:#262a30; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+       padding-bottom:150px}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 18px}
+  header{display:flex;gap:18px;align-items:center;margin-bottom:22px}
+  header img{width:92px;height:92px;border-radius:14px;flex:none;box-shadow:0 2px 10px #0002}
+  h1{font-size:1.55rem;margin:0 0 4px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--mute)}
+  .subs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+       padding:9px 15px;font:inherit;font-size:.92rem;cursor:pointer;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  input[type=search]{flex:1 1 220px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+       border-radius:10px;padding:10px 12px;font:inherit}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  ul{list-style:none;margin:0;padding:0}
+  li.ep{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 12px;
+        margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+  li.ep.ativo{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .play{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);
+        display:grid;place-items:center;cursor:pointer}
+  li.ep.ativo .play{background:var(--accent);color:var(--accent-ink)}
+  .info{min-width:0;flex:1}
+  .t{font-weight:600;margin:0 0 3px}
+  .m{color:var(--mute);font-size:.85rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:6px;background:var(--chip)}
+  .d{color:var(--mute);font-size:.88rem;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .barra{height:3px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+  .barra i{display:block;height:100%;background:var(--accent)}
+  .vazio{color:var(--mute);text-align:center;padding:40px 10px}
+  /* leitor fixo */
+  .leitor{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+          padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:none}
+  .leitor.on{display:block}
+  .leitor .in{max-width:760px;margin:0 auto}
+  .leitor .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ctl{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .ctl button{border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:6px}
+  .ctl .grande{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+  input[type=range]{flex:1;accent-color:var(--accent)}
+  .tempo{font-size:.8rem;color:var(--mute);font-variant-numeric:tabular-nums;min-width:92px;text-align:right}
+  .vel{border:1px solid var(--line)!important;border-radius:8px;font-size:.85rem!important;min-width:52px}
+  .ctl .grande{flex:none}
+  @media (max-width:600px){
+    .ctl{flex-wrap:wrap;gap:6px 12px}
+    .ctl input[type=range]{order:-1;flex:1 1 100%}
+    .tempo{flex:1;text-align:center;min-width:0}
+  }
+  .aviso{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+         padding:8px 14px;border-radius:8px;font-size:.9rem;opacity:0;transition:.2s;pointer-events:none}
+  .aviso.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="capa.png" alt="">
+    <div>
+      <h1 id="titulo">Biblioteca de Áudio</h1>
+      <p id="descricao"></p>
+    </div>
+  </header>
+
+  <div class="subs">
+    <a class="btn primary" id="abrirPodcasts" href="#">Subscrever na app Podcasts</a>
+    <button class="btn" id="copiar">Copiar link do feed</button>
+  </div>
+
+  <div class="tools">
+    <input type="search" id="pesquisa" placeholder="Pesquisar…" aria-label="Pesquisar">
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <ul id="lista"><li class="vazio">A carregar…</li></ul>
+</div>
+
+<div class="leitor" id="leitor">
+  <div class="in">
+    <p class="t" id="lt"></p>
+    <div class="ctl">
+      <button id="rec" title="Recuar 15 s" aria-label="Recuar 15 segundos">−15</button>
+      <button class="grande" id="pp" aria-label="Reproduzir/pausar"></button>
+      <button id="ava" title="Avançar 30 s" aria-label="Avançar 30 segundos">+30</button>
+      <input type="range" id="pos" min="0" max="1000" value="0" aria-label="Posição">
+      <span class="tempo" id="tempo">0:00</span>
+      <button class="vel" id="vel">1×</button>
+    </div>
+  </div>
+</div>
+<div class="aviso" id="aviso"></div>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+const NOMES = {todos:'Todos', artigo:'Artigos', email:'Emails', livro:'Livros', resumo:'Resumos', outro:'Outros'};
+const VELS = [1, 1.15, 1.25, 1.5, 1.75, 2, 0.9];
+
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+let eps = [], filtro = 'todos', atual = null, feedUrl = '';
+
+const mem = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const fmt = s => { s = Math.max(0, Math.floor(s||0)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h+':'+String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
+const dataPT = iso => new Date(iso).toLocaleDateString('pt-PT', {day:'numeric', month:'short', year:'numeric'});
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function aviso(t){ const a = $('aviso'); a.textContent = t; a.classList.add('on'); setTimeout(() => a.classList.remove('on'), 1800); }
+
+async function carregar(){
+  try{
+    const r = await fetch('episodios.json', {cache:'no-store'});
+    const d = await r.json();
+    eps = d.episodios || [];
+    $('titulo').textContent = d.titulo; document.title = d.titulo;
+    $('descricao').textContent = d.descricao;
+    feedUrl = d.feed || new URL('feed.xml', location.href).href;
+  }catch(e){
+    eps = []; feedUrl = new URL('feed.xml', location.href).href;
+  }
+  $('abrirPodcasts').href = feedUrl.replace(/^https?:/, 'podcast:');
+  chips(); desenhar();
+}
+
+function chips(){
+  const tipos = ['todos', ...['artigo','email','livro','resumo','outro'].filter(t => eps.some(e => e.tipo === t))];
+  $('chips').innerHTML = tipos.map(t => `<button class="chip" data-t="${t}" aria-pressed="${t===filtro}">${NOMES[t]}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { filtro = b.dataset.t; chips(); desenhar(); });
+}
+
+function desenhar(){
+  const q = $('pesquisa').value.trim().toLowerCase();
+  const vis = eps.filter(e => (filtro === 'todos' || e.tipo === filtro) &&
+    (!q || (e.titulo + ' ' + e.descricao + ' ' + e.fonte).toLowerCase().includes(q)));
+  if (!vis.length){
+    $('lista').innerHTML = `<li class="vazio">${eps.length ? 'Nada encontrado.' : 'Ainda não há episódios. Junte um MP3 à pasta audios/ ou um texto à pasta entrada/.'}</li>`;
+    return;
+  }
+  $('lista').innerHTML = vis.map(e => {
+    const p = mem.get('pos:'+e.id, 0), pct = e.segundos ? Math.min(100, p / e.segundos * 100) : 0;
+    const ouvido = mem.get('fim:'+e.id, false);
+    const ativo = atual && atual.id === e.id;
+    return `<li class="ep${ativo?' ativo':''}" data-id="${esc(e.id)}">
+      <button class="play" aria-label="Ouvir">${ativo && !audio.paused ? ICON_PAUSE : ICON_PLAY}</button>
+      <div class="info">
+        <p class="t">${esc(e.titulo)}</p>
+        <div class="m"><span class="tag">${esc(NOMES[e.tipo] || e.tipo)}</span><span>${dataPT(e.data)}</span><span>${esc(e.duracao)}</span>${e.fonte?`<span>${esc(e.fonte)}</span>`:''}${ouvido?'<span>✓ ouvido</span>':''}</div>
+        ${e.descricao ? `<p class="d">${esc(e.descricao)}</p>` : ''}
+        ${pct > 1 && !ouvido ? `<div class="barra"><i style="width:${pct}%"></i></div>` : ''}
+      </div></li>`;
+  }).join('');
+  $('lista').querySelectorAll('li.ep').forEach(li => li.onclick = () => tocar(eps.find(e => e.id === li.dataset.id)));
+}
+
+function tocar(e){
+  if (atual && atual.id === e.id){ audio.paused ? audio.play() : audio.pause(); return; }
+  atual = e;
+  audio.src = e.ficheiro;
+  audio.playbackRate = mem.get('vel', 1);
+  const p = mem.get('pos:'+e.id, 0);
+  audio.addEventListener('loadedmetadata', function f(){ if (p > 5 && p < audio.duration - 10) audio.currentTime = p; audio.removeEventListener('loadedmetadata', f); });
+  audio.play();
+  $('lt').textContent = e.titulo;
+  $('leitor').classList.add('on');
+  if ('mediaSession' in navigator){
+    navigator.mediaSession.metadata = new MediaMetadata({title:e.titulo, artist:e.fonte || NOMES[e.tipo], album:$('titulo').textContent,
+      artwork:[{src:'capa.png', sizes:'1400x1400', type:'image/png'}]});
+    navigator.mediaSession.setActionHandler('seekbackward', () => salto(-15));
+    navigator.mediaSession.setActionHandler('seekforward', () => salto(30));
+  }
+  desenhar();
+}
+const salto = s => { audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + s)); };
+
+let ultimo = 0;
+audio.ontimeupdate = () => {
+  const d = audio.duration || 0;
+  $('tempo').textContent = fmt(audio.currentTime) + ' / ' + fmt(d);
+  if (d) $('pos').value = audio.currentTime / d * 1000;
+  if (atual && Date.now() - ultimo > 4000){ mem.set('pos:'+atual.id, audio.currentTime); ultimo = Date.now(); }
+};
+audio.onplay = audio.onpause = () => { $('pp').innerHTML = audio.paused ? ICON_PLAY : ICON_PAUSE; if (atual) mem.set('pos:'+atual.id, audio.currentTime); desenhar(); };
+audio.onended = () => {
+  if (!atual) return;
+  mem.set('fim:'+atual.id, true); mem.set('pos:'+atual.id, 0);
+  const vis = [...document.querySelectorAll('li.ep')].map(li => li.dataset.id);
+  const i = vis.indexOf(atual.id);
+  const prox = vis[i+1] && eps.find(e => e.id === vis[i+1]);
+  if (prox) tocar(prox); else desenhar();
+};
+$('pp').onclick = () => audio.paused ? audio.play() : audio.pause();
+$('rec').onclick = () => salto(-15);
+$('ava').onclick = () => salto(30);
+$('pos').oninput = ev => { if (audio.duration) audio.currentTime = ev.target.value / 1000 * audio.duration; };
+$('vel').textContent = mem.get('vel', 1) + '×';
+$('vel').onclick = () => {
+  const v = VELS[(VELS.indexOf(mem.get('vel', 1)) + 1) % VELS.length];
+  mem.set('vel', v); audio.playbackRate = v; $('vel').textContent = v + '×';
+};
+$('pesquisa').oninput = desenhar;
+$('copiar').onclick = async () => {
+  try{ await navigator.clipboard.writeText(feedUrl); aviso('Link do feed copiado'); }
+  catch(e){ prompt('Link do feed:', feedUrl); }
+};
+$('pp').innerHTML = ICON_PLAY;
+carregar();
+</script>
+</body>
+</html>
