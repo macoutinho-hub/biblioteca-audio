@@ -55,8 +55,11 @@ jobs:
 
       - name: Instalar dependências
         run: |
-          pip install -r requirements.txt
-          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          pip install -q -r requirements.txt
+          # o ffmpeg só é preciso para converter WAV e outros formatos para MP3
+          if ls audios | grep -qiE '\.(wav|aac|ogg|flac|webm|opus)$'; then
+            which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          fi
 
       - name: Ler link ou texto enviado
         if: github.event_name == 'workflow_dispatch' && (inputs.url != '' || inputs.texto != '')

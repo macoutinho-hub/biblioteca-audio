@@ -118,22 +118,67 @@ def sintetizar(texto: str, voz: str, ritmo: str = "+0%") -> bytes:
 
 
 # ------------------------------------------------------------------ entradas
+NAVEGADOR = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+             "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+
+
+def descarregar(url: str) -> str:
+    import urllib.request
+    pedido = urllib.request.Request(url, headers={
+        "User-Agent": NAVEGADOR, "Accept-Language": "pt-PT,pt;q=0.9"})
+    try:
+        with urllib.request.urlopen(pedido, timeout=30) as r:
+            bruto = r.read()
+            cs = r.headers.get_content_charset() or "utf-8"
+        return bruto.decode(cs, errors="replace")
+    except Exception as e:
+        print(f"  descarga direta falhou ({e}); a tentar outro método")
+        import trafilatura
+        return trafilatura.fetch_url(url) or ""
+
+
+def paragrafos_html(html: str) -> str:
+    """Último recurso: o bloco da página com mais texto em parágrafos <p>."""
+    from lxml import html as lh
+    doc = lh.fromstring(html)
+    for mau in doc.xpath("//script|//style|//nav|//header|//footer|//aside|//form"):
+        mau.drop_tree()
+    melhor, melhor_tam = None, 0
+    for el in doc.xpath("//article|//main|//section|//div"):
+        ps = [p.text_content().strip() for p in el.xpath("./p|./div/p")]
+        ps = [p for p in ps if len(p) > 40]
+        tam = sum(len(p) for p in ps)
+        if tam > melhor_tam:
+            melhor, melhor_tam = ps, tam
+    return "\n\n".join(melhor or [])
+
+
 def de_url(url: str) -> dict:
     import trafilatura
-    html = trafilatura.fetch_url(url)
+    html = descarregar(url)
     if not html:
         sys.exit(f"Não consegui descarregar {url}")
-    dados = trafilatura.extract(html, output_format="json", with_metadata=True,
-                                include_comments=False, include_tables=False,
-                                favor_precision=True)
-    if not dados:
-        sys.exit("Não encontrei o texto do artigo (pode estar atrás de paywall). "
-                 "Copie o texto para um ficheiro em entrada/.")
-    d = json.loads(dados)
-    texto = d.get("text") or ""
-    if len(texto) < 400:
-        sys.exit("O texto extraído é muito curto — provavelmente há paywall. "
-                 "Copie o texto para um ficheiro em entrada/.")
+    d = {}
+    texto = ""
+    for modo in ({"favor_recall": True}, {}, {"favor_precision": True}):
+        dados = trafilatura.extract(html, output_format="json", with_metadata=True,
+                                    include_comments=False, include_tables=False, **modo)
+        if dados:
+            d = json.loads(dados)
+            texto = d.get("text") or ""
+            if len(texto) >= 300:
+                break
+    if len(texto) < 300:
+        alt = paragrafos_html(html)
+        if len(alt) > len(texto):
+            texto = alt
+    if not d:
+        meta = trafilatura.extract_metadata(html)
+        d = {"title": meta.title, "sitename": meta.sitename, "author": meta.author} if meta else {}
+    print(f"  texto extraído: {len(texto)} caracteres")
+    if len(texto) < 300:
+        sys.exit("O texto extraído é muito curto — provavelmente há paywall ou o site "
+                 "bloqueia acessos automáticos. Cole o texto no campo 'texto'.")
     fonte = d.get("sitename") or d.get("hostname") or ""
     if d.get("author"):
         fonte = f"{fonte} — {d['author']}" if fonte else d["author"]
