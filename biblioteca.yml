@@ -1,0 +1,109 @@
+name: Biblioteca
+
+on:
+  # sempre que juntar áudios ou textos ao repositório
+  push:
+    branches: [main]
+    paths:
+      - "audios/**"
+      - "entrada/**"
+      - "config.json"
+      - "index.html"
+      - "capa.png"
+      - "scripts/**"
+      - ".github/workflows/**"
+  # botão "Run workflow" (no site ou na app GitHub) e Atalho do iPhone
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Link do artigo (ou deixe vazio)"
+        required: false
+      texto:
+        description: "Ou cole aqui o texto (email, resumo...)"
+        required: false
+      titulo:
+        description: "Título (opcional)"
+        required: false
+      tipo:
+        description: "Tipo"
+        type: choice
+        options: [artigo, email, livro, resumo, outro]
+        default: artigo
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: biblioteca
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # a versão mais recente, não a do momento do pedido
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: |
+          pip install -q -r requirements.txt
+          # o ffmpeg só é preciso para converter WAV e outros formatos para MP3
+          if ls audios | grep -qiE '\.(wav|aac|ogg|flac|webm|opus)$'; then
+            which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          fi
+
+      - name: Ler link ou texto enviado
+        if: github.event_name == 'workflow_dispatch' && (inputs.url != '' || inputs.texto != '')
+        env:
+          IN_URL: ${{ inputs.url }}
+          IN_TEXTO: ${{ inputs.texto }}
+          IN_TITULO: ${{ inputs.titulo }}
+          IN_TIPO: ${{ inputs.tipo }}
+        run: python scripts/ler_texto.py --url "$IN_URL" --texto "$IN_TEXTO" --titulo "$IN_TITULO" --tipo "$IN_TIPO"
+
+      - name: Ler textos da pasta entrada/
+        run: python scripts/ler_texto.py --pasta entrada
+
+      - name: Gerar feed
+        run: python scripts/gerar_feed.py
+
+      - name: Guardar alterações no repositório
+        run: |
+          git config user.name "biblioteca-bot"
+          git config user.email "biblioteca-bot@users.noreply.github.com"
+          git add -A audios entrada textos feed.xml episodios.json
+          if git diff --cached --quiet; then
+            echo "Nada a guardar."
+          else
+            git commit -m "Atualizar biblioteca"
+            for tentativa in 1 2 3; do
+              git push && break
+              git fetch -q origin main
+              git rebase -X theirs origin/main || git rebase --skip || true
+              python scripts/gerar_feed.py && git add -A feed.xml episodios.json && git commit -qm "Atualizar feed" || true
+            done
+          fi
+
+      - name: Preparar site
+        run: |
+          mkdir -p _site
+          cp -r index.html feed.xml episodios.json capa.png audios _site/
+          rm -f _site/audios/.gitkeep
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: publicar
+        uses: actions/deploy-pages@v4

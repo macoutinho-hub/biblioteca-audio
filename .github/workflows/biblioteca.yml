@@ -47,6 +47,8 @@ jobs:
       url: ${{ steps.publicar.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # a versão mais recente, não a do momento do pedido
 
       - uses: actions/setup-python@v5
         with:
@@ -85,7 +87,12 @@ jobs:
             echo "Nada a guardar."
           else
             git commit -m "Atualizar biblioteca"
-            git pull --rebase -q && git push
+            for tentativa in 1 2 3; do
+              git push && break
+              git fetch -q origin main
+              git rebase -X theirs origin/main || git rebase --skip || true
+              python scripts/gerar_feed.py && git add -A feed.xml episodios.json && git commit -qm "Atualizar feed" || true
+            done
           fi
 
       - name: Preparar site

@@ -296,6 +296,15 @@ def main():
         url, texto = texto, ""
 
     if url:
+        for j in AUDIOS.glob("*.json"):
+            try:
+                if json.loads(j.read_text(encoding="utf-8")).get("link") == url:
+                    print(f"Este link já está na biblioteca ({j.stem}); nada a fazer.")
+                    url = ""
+                    break
+            except Exception:
+                pass
+    if url:
         item = de_url(url)
         if a.titulo:
             item["titulo"] = a.titulo
