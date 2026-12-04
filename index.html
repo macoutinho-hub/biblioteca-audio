@@ -8,6 +8,8 @@
 <link rel="icon" href="capa.png">
 <link rel="apple-touch-icon" href="capa.png">
 <meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Biblioteca">
 <style>
   :root{
     --bg:#f6f4ef; --card:#fff; --ink:#1b1c1f; --mute:#6b6d72; --line:#e4e1d9;
@@ -71,6 +73,32 @@
   .aviso{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
          padding:8px 14px;border-radius:8px;font-size:.9rem;opacity:0;transition:.2s;pointer-events:none}
   .aviso.on{opacity:1}
+  /* painel adicionar */
+  .btn.add{font-weight:600}
+  .fundo{position:fixed;inset:0;background:#0007;display:none;z-index:20}
+  .fundo.on{display:block}
+  .painel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:92vh;overflow:auto;
+          background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;z-index:21;display:none}
+  .painel.on{display:block}
+  .painel h2{margin:0;font-size:1.2rem}
+  .ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .x{border:0;background:none;color:var(--mute);font-size:1.5rem;cursor:pointer;line-height:1}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tabs .chip{flex:1;padding:9px}
+  .campo{margin-bottom:12px}
+  .campo label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:4px}
+  .campo input,.campo textarea,.campo select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+          border-radius:10px;padding:10px 12px;font:inherit}
+  .campo textarea{min-height:180px;resize:vertical}
+  .linha{display:flex;gap:10px}.linha .campo{flex:1}
+  .ajuda{font-size:.82rem;color:var(--mute);margin:4px 0 0}
+  .enviar{width:100%;justify-content:center;padding:12px;font-size:1rem}
+  .estado{margin-top:12px;font-size:.92rem;padding:10px 12px;border-radius:10px;background:var(--chip);display:none}
+  .estado.on{display:block}
+  .estado a{color:var(--accent)}
+  .config summary{cursor:pointer;color:var(--mute);font-size:.85rem;margin-top:14px}
+  .config ol{padding-left:18px;font-size:.85rem;color:var(--mute)}
+  .config code{font-size:.8rem}
 </style>
 </head>
 <body>
@@ -86,6 +114,7 @@
   <div class="subs">
     <a class="btn primary" id="abrirPodcasts" href="#">Subscrever na app Podcasts</a>
     <button class="btn" id="copiar">Copiar link do feed</button>
+    <button class="btn add" id="abrirAdd">+ Adicionar</button>
   </div>
 
   <div class="tools">
@@ -108,6 +137,64 @@
       <button class="vel" id="vel">1×</button>
     </div>
   </div>
+</div>
+<div class="fundo" id="fundo"></div>
+<div class="painel" id="painel" role="dialog" aria-labelledby="ptit">
+  <div class="ptop"><h2 id="ptit">Adicionar à biblioteca</h2><button class="x" id="fechar" aria-label="Fechar">×</button></div>
+
+  <div id="semChave" style="display:none">
+    <p>Para adicionar episódios a partir desta página, cole uma vez a sua chave de acesso do GitHub. Fica guardada só neste browser.</p>
+  </div>
+
+  <div id="formAdd">
+    <div class="tabs" id="tabs">
+      <button class="chip" data-m="link" aria-pressed="true">Link</button>
+      <button class="chip" data-m="texto" aria-pressed="false">Texto</button>
+      <button class="chip" data-m="audio" aria-pressed="false">Áudio</button>
+    </div>
+
+    <div data-p="link">
+      <div class="campo"><label for="fLink">Link do artigo</label>
+        <input id="fLink" type="url" placeholder="https://…" inputmode="url"></div>
+    </div>
+    <div data-p="texto" hidden>
+      <div class="campo"><label for="fTexto">Texto (email, resumo de livro, artigo copiado…)</label>
+        <textarea id="fTexto" placeholder="Cole aqui o texto"></textarea>
+        <p class="ajuda" id="contagem"></p></div>
+    </div>
+    <div data-p="audio" hidden>
+      <div class="campo"><label for="fAudio">Ficheiro de áudio (NotebookLM: mp3, m4a ou wav)</label>
+        <input id="fAudio" type="file" accept="audio/*,.m4a,.wav,.mp3"></div>
+    </div>
+
+    <div class="linha">
+      <div class="campo"><label for="fTitulo">Título <span id="optTit">(opcional)</span></label>
+        <input id="fTitulo" type="text"></div>
+      <div class="campo" style="flex:0 0 140px"><label for="fTipo">Tipo</label>
+        <select id="fTipo"><option value="artigo">Artigo</option><option value="email">Email</option>
+          <option value="livro">Livro</option><option value="resumo">Resumo</option><option value="outro">Outro</option></select></div>
+    </div>
+
+    <button class="btn primary enviar" id="enviar">Criar áudio</button>
+    <div class="estado" id="estado"></div>
+  </div>
+
+  <details class="config" id="config">
+    <summary>Chave de acesso</summary>
+    <div class="campo" style="margin-top:10px"><label for="fToken">Chave (token) do GitHub</label>
+      <input id="fToken" type="password" placeholder="github_pat_…" autocomplete="off"></div>
+    <div class="linha">
+      <div class="campo"><label for="fRepo">Repositório</label><input id="fRepo" type="text" placeholder="utilizador/biblioteca-audio"></div>
+    </div>
+    <button class="btn" id="guardarChave">Guardar</button> <button class="btn" id="apagarChave">Apagar deste browser</button>
+    <ol>
+      <li>No GitHub: foto de perfil › <b>Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token</b>.</li>
+      <li>Nome: <code>biblioteca</code>. Expiração: a que preferir (pode escolher 1 ano).</li>
+      <li>Repository access: <b>Only select repositories</b> › <code>biblioteca-audio</code>.</li>
+      <li>Permissions › Repository: <b>Actions</b> e <b>Contents</b> → <b>Read and write</b>.</li>
+      <li>Gerar, copiar e colar acima.</li>
+    </ol>
+  </details>
 </div>
 <div class="aviso" id="aviso"></div>
 <audio id="audio" preload="metadata"></audio>
@@ -227,6 +314,135 @@ $('copiar').onclick = async () => {
   try{ await navigator.clipboard.writeText(feedUrl); aviso('Link do feed copiado'); }
   catch(e){ prompt('Link do feed:', feedUrl); }
 };
+
+/* ------------------------------------------------------------ adicionar */
+const GH = 'https://api.github.com';
+let modo = 'link';
+function repoPadrao(){
+  const h = location.hostname, seg = location.pathname.split('/').filter(Boolean)[0];
+  return h.endsWith('.github.io') && seg ? h.split('.')[0] + '/' + seg : '';
+}
+const cfg = () => ({token: mem.get('gh_token', ''), repo: mem.get('gh_repo', '') || repoPadrao()});
+
+function abrirPainel(){
+  $('fundo').classList.add('on'); $('painel').classList.add('on');
+  const c = cfg();
+  $('fToken').value = c.token; $('fRepo').value = c.repo;
+  const tem = !!(c.token && c.repo);
+  $('semChave').style.display = tem ? 'none' : 'block';
+  $('formAdd').style.display = tem ? 'block' : 'none';
+  $('config').open = !tem;
+}
+function fecharPainel(){ $('fundo').classList.remove('on'); $('painel').classList.remove('on'); }
+$('abrirAdd').onclick = abrirPainel; $('fechar').onclick = fecharPainel; $('fundo').onclick = fecharPainel;
+$('guardarChave').onclick = () => {
+  mem.set('gh_token', $('fToken').value.trim());
+  mem.set('gh_repo', $('fRepo').value.trim());
+  aviso('Chave guardada neste browser'); abrirPainel();
+};
+$('apagarChave').onclick = () => { mem.set('gh_token', ''); $('fToken').value = ''; aviso('Chave apagada'); abrirPainel(); };
+
+$('tabs').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+  modo = b.dataset.m;
+  $('tabs').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.querySelectorAll('[data-p]').forEach(p => p.hidden = p.dataset.p !== modo);
+  $('fTipo').value = modo === 'audio' ? 'resumo' : modo === 'link' ? 'artigo' : $('fTipo').value;
+  $('optTit').textContent = modo === 'audio' ? '(recomendado)' : '(opcional)';
+});
+$('fTexto').oninput = () => {
+  const n = $('fTexto').value.length;
+  $('contagem').textContent = n ? `${n.toLocaleString('pt-PT')} caracteres · cerca de ${Math.max(1, Math.round(n / 900))} min de áudio` : '';
+};
+
+async function api(caminho, opcoes = {}){
+  const c = cfg();
+  const r = await fetch(`${GH}/repos/${c.repo}${caminho}`, {...opcoes, headers: {
+    'Authorization': 'Bearer ' + c.token, 'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28', ...(opcoes.body ? {'Content-Type': 'application/json'} : {})}});
+  if (!r.ok){
+    let msg = r.status + '';
+    try{ msg += ' — ' + (await r.json()).message; }catch(e){}
+    if (r.status === 401) msg = 'A chave não é válida ou expirou.';
+    if (r.status === 403 || r.status === 404) msg += ' (confirme o repositório e as permissões Actions e Contents da chave)';
+    throw new Error(msg);
+  }
+  return r.status === 204 ? null : r.json();
+}
+const b64texto = t => { const by = new TextEncoder().encode(t); let s = ''; for (let i = 0; i < by.length; i += 0x8000) s += String.fromCharCode(...by.subarray(i, i + 0x8000)); return btoa(s); };
+const b64ficheiro = f => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = erro; r.readAsDataURL(f); });
+const slug = t => (t || 'texto').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 60) || 'texto';
+const hoje = () => new Date().toISOString().slice(0, 10);
+async function criarFicheiro(caminho, conteudoB64, mensagem){
+  return api(`/contents/${caminho.split('/').map(encodeURIComponent).join('/')}`, {method: 'PUT',
+    body: JSON.stringify({message: mensagem, content: conteudoB64, branch: 'main'})});
+}
+function estado(html){ $('estado').innerHTML = html; $('estado').classList.add('on'); }
+
+$('enviar').onclick = async () => {
+  const titulo = $('fTitulo').value.trim(), tipo = $('fTipo').value;
+  const inicio = new Date(Date.now() - 15000);
+  $('enviar').disabled = true;
+  try{
+    if (modo === 'link'){
+      const url = $('fLink').value.trim();
+      if (!/^https?:\/\//.test(url)) throw new Error('Cole um link que comece por https://');
+      await api('/actions/workflows/biblioteca.yml/dispatches', {method: 'POST',
+        body: JSON.stringify({ref: 'main', inputs: {url, texto: '', titulo, tipo}})});
+    } else if (modo === 'texto'){
+      const texto = $('fTexto').value.trim();
+      if (texto.length < 20) throw new Error('O texto está vazio ou é demasiado curto.');
+      if (tipo === 'email' || texto.length <= 40000){
+        // enviado diretamente: o texto não fica guardado no repositório
+        if (texto.length > 40000) throw new Error('Texto demasiado longo para email (máx. 40 000 caracteres).');
+        await api('/actions/workflows/biblioteca.yml/dispatches', {method: 'POST',
+          body: JSON.stringify({ref: 'main', inputs: {url: '', texto, titulo, tipo}})});
+      } else {
+        // textos muito longos (livros) vão como ficheiro para entrada/
+        const cab = (titulo ? `titulo: ${titulo}\n` : '') + `tipo: ${tipo}\n\n`;
+        await criarFicheiro(`entrada/${hoje()}-${slug(titulo || texto.slice(0, 50))}.md`, b64texto(cab + texto), 'Novo texto: ' + (titulo || 'sem título'));
+      }
+    } else {
+      const f = $('fAudio').files[0];
+      if (!f) throw new Error('Escolha um ficheiro de áudio.');
+      if (f.size > 95 * 1024 * 1024) throw new Error('O ficheiro tem mais de 95 MB.');
+      const ext = (f.name.match(/\.[a-z0-9]+$/i) || ['.mp3'])[0].toLowerCase();
+      const tit = titulo || f.name.replace(/\.[^.]+$/, '');
+      const base = `${hoje()}-${slug(tit)}-${Date.now().toString(36).slice(-4)}`;
+      estado('A enviar o ficheiro… (pode demorar se for grande)');
+      const meta = {titulo: tit, descricao: '', tipo, fonte: 'NotebookLM', data: new Date().toISOString().slice(0, 19) + '+00:00'};
+      await criarFicheiro(`audios/${base}.json`, b64texto(JSON.stringify(meta, null, 2)), 'Metadados: ' + tit);
+      await criarFicheiro(`audios/${base}${ext}`, await b64ficheiro(f), 'Novo áudio: ' + tit);
+    }
+    estado('✓ Pedido enviado. A preparar o áudio — demora 1 a 3 minutos. Pode fechar esta janela.');
+    $('fLink').value = ''; $('fTexto').value = ''; $('fTitulo').value = ''; $('fAudio').value = ''; $('contagem').textContent = '';
+    acompanhar(inicio);
+  }catch(e){
+    estado('⚠️ ' + e.message);
+  }finally{
+    $('enviar').disabled = false;
+  }
+};
+
+async function acompanhar(desde){
+  const total = eps.length;
+  for (let i = 0; i < 60; i++){
+    await new Promise(r => setTimeout(r, 10000));
+    try{
+      const d = await api('/actions/runs?per_page=5');
+      const runs = (d.workflow_runs || []).filter(r => new Date(r.created_at) >= desde);
+      if (!runs.length) continue;
+      if (runs.some(r => r.status !== 'completed')) { estado('⏳ A preparar o áudio…'); continue; }
+      const falhou = runs.find(r => r.conclusion !== 'success');
+      if (falhou){ estado(`⚠️ Não foi possível criar o áudio. <a href="${falhou.html_url}" target="_blank" rel="noopener">Ver o erro</a>. Se for um artigo com paywall, cole o texto no separador "Texto".`); return; }
+      await new Promise(r => setTimeout(r, 8000));      // dar tempo ao site para atualizar
+      await carregar();
+      estado(eps.length > total ? '✓ Pronto! Já está na lista e na app Podcasts.' : '✓ Concluído. Atualize a página daqui a um momento se ainda não aparecer.');
+      aviso('Novo episódio pronto');
+      return;
+    }catch(e){ /* tenta de novo */ }
+  }
+}
+
 $('pp').innerHTML = ICON_PLAY;
 carregar();
 </script>

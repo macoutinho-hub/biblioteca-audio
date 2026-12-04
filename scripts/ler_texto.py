@@ -179,6 +179,15 @@ def de_url(url: str) -> dict:
     if len(texto) < 300:
         sys.exit("O texto extraído é muito curto — provavelmente há paywall ou o site "
                  "bloqueia acessos automáticos. Cole o texto no campo 'texto'.")
+    # remove o título (e etiquetas de secção antes dele) do início do texto,
+    # porque o título já é lido na introdução
+    titulo = (d.get("title") or "").strip()
+    linhas = texto.split("\n")
+    norm = lambda x: re.sub(r"\W+", "", x).lower()
+    for i, l in enumerate(linhas[:4]):
+        if titulo and norm(l) == norm(titulo):
+            texto = "\n".join(linhas[i + 1:]).strip()
+            break
     fonte = d.get("sitename") or d.get("hostname") or ""
     if d.get("author"):
         fonte = f"{fonte} — {d['author']}" if fonte else d["author"]
