@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Biblioteca de Áudio</title>
+    <link>https://macoutinho-hub.github.io/biblioteca-audio/</link>
+    <atom:link href="https://macoutinho-hub.github.io/biblioteca-audio/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Artigos, emails e resumos de livros para ouvir no carro.</description>
+    <language>pt-PT</language>
+    <lastBuildDate>Fri, 04 Dec 2026 14:13:51 +0000</lastBuildDate>
+    <itunes:author>Marco Coutinho</itunes:author>
+    <itunes:summary>Artigos, emails e resumos de livros para ouvir no carro.</itunes:summary>
+    <itunes:image href="https://macoutinho-hub.github.io/biblioteca-audio/capa.png"/>
+    <image><url>https://macoutinho-hub.github.io/biblioteca-audio/capa.png</url><title>Biblioteca de Áudio</title><link>https://macoutinho-hub.github.io/biblioteca-audio/</link></image>
+    <itunes:category text="Education"/>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:block>Yes</itunes:block>
+
+  </channel>
+</rss>
