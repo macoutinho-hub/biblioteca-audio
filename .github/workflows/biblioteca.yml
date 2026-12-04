@@ -61,8 +61,6 @@ jobs:
       - name: Ler link ou texto enviado
         if: github.event_name == 'workflow_dispatch' && (inputs.url != '' || inputs.texto != '')
         env:
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
           IN_URL: ${{ inputs.url }}
           IN_TEXTO: ${{ inputs.texto }}
           IN_TITULO: ${{ inputs.titulo }}
@@ -70,9 +68,6 @@ jobs:
         run: python scripts/ler_texto.py --url "$IN_URL" --texto "$IN_TEXTO" --titulo "$IN_TITULO" --tipo "$IN_TIPO"
 
       - name: Ler textos da pasta entrada/
-        env:
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: python scripts/ler_texto.py --pasta entrada
 
       - name: Gerar feed

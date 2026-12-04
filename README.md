@@ -3,21 +3,21 @@
 Artigos, emails e resumos de livros transformados num **podcast privado** para ouvir no carro (CarPlay), com uma página web simples para ouvir e pesquisar no computador.
 
 - **Resumos conversados**: áudios do NotebookLM (basta largar o ficheiro na pasta `audios/`).
-- **Leitura integral**: o texto é lido do princípio ao fim por uma voz neural portuguesa do Azure (Raquel, Duarte ou Fernanda).
+- **Leitura integral**: o texto é lido do princípio ao fim por uma voz neural portuguesa (Raquel ou Duarte), através do [edge-tts](https://github.com/rany2/edge-tts). É gratuito, sem conta e sem chaves.
 - **Alojamento**: GitHub Pages, sem custos. Um GitHub Action gera o feed e publica o site sozinho.
 
 ```
 audios/     MP3 (e um .json por episódio com título, tipo e data)
 entrada/    textos à espera de ser lidos (.txt, .md, .eml)
 textos/     arquivo dos textos já convertidos
-scripts/    ler_texto.py (Azure) e gerar_feed.py (RSS)
+scripts/    ler_texto.py (voz) e gerar_feed.py (RSS)
 index.html  página para ouvir no browser
 feed.xml    feed do podcast (gerado automaticamente)
 ```
 
 ---
 
-## Instalação (uma vez, cerca de 15 minutos)
+## Instalação (uma vez, cerca de 10 minutos)
 
 ### 1. Pôr o repositório no GitHub
 1. No **GitHub Desktop**: *File › Add local repository* › escolher esta pasta › *Create repository* › *Publish repository*.
@@ -26,27 +26,14 @@ feed.xml    feed do podcast (gerado automaticamente)
 ### 2. Ativar o site
 No GitHub: *Settings › Pages › Build and deployment › Source:* **GitHub Actions**.
 
-### 3. Criar a voz no Azure
-1. Em [portal.azure.com](https://portal.azure.com): *Criar recurso* › **Speech** (Serviços de IA do Azure).
-2. Região: **West Europe**. Escalão de preço: **Free F0**, que chega para uso pessoal.
-3. Depois de criado: *Chaves e Ponto Final* › copiar a **Chave 1** e a **Localização** (ex.: `westeurope`).
-
-### 4. Guardar as chaves no GitHub
-*Settings › Secrets and variables › Actions › New repository secret*, duas vezes:
-
-| Nome | Valor |
-|---|---|
-| `AZURE_SPEECH_KEY` | a chave copiada |
-| `AZURE_SPEECH_REGION` | `westeurope` |
-
-### 5. Primeira publicação
+### 3. Primeira publicação
 Em *Actions › Biblioteca › Run workflow* (com os campos vazios). Ao fim de cerca de 1 minuto, o site fica em:
 
 **https://macoutinho-hub.github.io/biblioteca-audio/**
 
 (Se o utilizador GitHub for outro, o endereço ajusta-se sozinho.)
 
-### 6. Subscrever no iPhone
+### 4. Subscrever no iPhone
 Abra o site no Safari do iPhone e toque em **Subscrever na app Podcasts**.
 Em alternativa: app Podcasts › *Biblioteca* › `···` › *Seguir um programa por URL* › colar o link do feed (`…/feed.xml`).
 
@@ -120,7 +107,8 @@ Funciona com links (o script deteta que é um URL) e com texto selecionado. Text
 
 Em `config.json`:
 - `titulo`, `descricao`, `autor`: o que aparece na app Podcasts.
-- `voz`: `pt-PT-RaquelNeural` (feminina, predefinida), `pt-PT-DuarteNeural` (masculina) ou `pt-PT-FernandaNeural`.
+- `voz`: `pt-PT-RaquelNeural` (feminina, predefinida) ou `pt-PT-DuarteNeural` (masculina).
+- `ritmo`: velocidade da leitura, por exemplo `+10%` (mais rápido) ou `-5%`.
 - `base_url`: só se usar um domínio próprio.
 
 A capa é `capa.png` (1400×1400). Pode substituí-la por outra.
@@ -129,7 +117,6 @@ A capa é `capa.png` (1400×1400). Pode substituí-la por outra.
 
 ```bash
 pip install -r requirements.txt
-export AZURE_SPEECH_KEY=...  AZURE_SPEECH_REGION=westeurope
 python scripts/ler_texto.py --url https://...
 python scripts/gerar_feed.py
 python -m http.server 8000      # abrir http://localhost:8000
@@ -141,4 +128,4 @@ python -m http.server 8000      # abrir http://localhost:8000
 
 - **O site é público, mas não está listado.** O feed tem a etiqueta `itunes:block` e não aparece no diretório da Apple, mas quem tiver o link (ou encontrar o repositório) consegue ouvir os áudios. **Não use para emails com dados pessoais de alunos ou de colegas.** Nos emails, a descrição fica vazia e o texto original não é arquivado, mas o áudio fica acessível.
 - **Espaço:** cada hora de leitura ocupa cerca de 45 MB. O GitHub recomenda repositórios abaixo de 1 GB, o que dá umas 20 horas. Apague os episódios antigos (o `.mp3` e o `.json`) de vez em quando.
-- **Custo do Azure:** o escalão gratuito tem um limite mensal de caracteres. Cada episódio guarda no `.json` quantos caracteres gastou.
+- **Voz:** o edge-tts usa o serviço de leitura em voz alta do Microsoft Edge. Não é uma API oficial: funciona bem há anos, mas a Microsoft pode alterá-lo. Se um dia deixar de funcionar, basta trocar a função `sintetizar()` em `scripts/ler_texto.py` (por exemplo, pelo Piper, que corre offline).

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Converte texto em áudio (leitura integral) com as vozes neurais PT-PT do Azure.
+"""Converte texto em áudio (leitura integral) com vozes neurais PT-PT (edge-tts).
 
 Utilização:
   python scripts/ler_texto.py --url https://...            # artigo de jornal
   python scripts/ler_texto.py --texto "..." --titulo "..."  # texto colado
   python scripts/ler_texto.py --pasta entrada               # processa .txt/.md/.eml
 
-Variáveis de ambiente obrigatórias:
-  AZURE_SPEECH_KEY     chave do recurso Speech do Azure
-  AZURE_SPEECH_REGION  região (ex.: westeurope)
+Usa o serviço de leitura em voz alta do Microsoft Edge através do pacote
+edge-tts: gratuito, sem conta e sem chaves. Vozes: pt-PT-RaquelNeural,
+pt-PT-DuarteNeural.
 """
 import argparse
+import asyncio
 import email
 import email.policy
 import json
@@ -21,15 +22,12 @@ import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
-from xml.sax.saxutils import escape
-
-import requests
 
 RAIZ = Path(__file__).resolve().parent.parent
 AUDIOS = RAIZ / "audios"
 TEXTOS = RAIZ / "textos"
-MAX_CHARS = 3500          # por pedido ao Azure (fica bem abaixo dos limites)
-FORMATO = "audio-24khz-96kbitrate-mono-mp3"
+MAX_CHARS = 3000          # texto por pedido de voz
+KBPS = 48                 # o edge-tts devolve MP3 mono a 48 kbps
 EXT_TEXTO = {".txt", ".md", ".eml"}
 
 
@@ -93,36 +91,30 @@ def blocos(ps: list[str]) -> list[list[str]]:
     return out
 
 
-def ssml(ps: list[str], voz: str, idioma: str = "pt-PT") -> str:
-    corpo = "".join(f"<p>{escape(p)}</p>" for p in ps)
-    return (f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{idioma}'>"
-            f"<voice name='{voz}'><prosody rate='0%'>{corpo}</prosody></voice></speak>")
+# -------------------------------------------------------------------- voz
+async def _sintetizar(texto: str, voz: str, ritmo: str) -> bytes:
+    import edge_tts
+    com = edge_tts.Communicate(texto, voz, rate=ritmo)
+    audio = bytearray()
+    async for parte in com.stream():
+        if parte["type"] == "audio":
+            audio.extend(parte["data"])
+    return bytes(audio)
 
 
-# -------------------------------------------------------------------- Azure
-def sintetizar(ssml_txt: str) -> bytes:
-    chave = os.environ.get("AZURE_SPEECH_KEY")
-    regiao = os.environ.get("AZURE_SPEECH_REGION")
-    if not chave or not regiao:
-        sys.exit("Faltam AZURE_SPEECH_KEY e/ou AZURE_SPEECH_REGION.")
-    url = f"https://{regiao}.tts.speech.microsoft.com/cognitiveservices/v1"
-    cab = {
-        "Ocp-Apim-Subscription-Key": chave,
-        "Content-Type": "application/ssml+xml",
-        "X-Microsoft-OutputFormat": FORMATO,
-        "User-Agent": "biblioteca-audio",
-    }
-    for tentativa in range(5):
-        r = requests.post(url, headers=cab, data=ssml_txt.encode("utf-8"), timeout=180)
-        if r.status_code == 200:
-            return r.content
-        if r.status_code in (429, 500, 502, 503, 504):
-            espera = 2 ** tentativa * 3
-            print(f"  Azure respondeu {r.status_code}; nova tentativa em {espera}s")
-            time.sleep(espera)
-            continue
-        sys.exit(f"Erro do Azure ({r.status_code}): {r.text[:300]}")
-    sys.exit("O Azure não respondeu após várias tentativas.")
+def sintetizar(texto: str, voz: str, ritmo: str = "+0%") -> bytes:
+    for tentativa in range(4):
+        try:
+            audio = asyncio.run(_sintetizar(texto, voz, ritmo))
+            if audio:
+                return audio
+            erro = "resposta vazia"
+        except Exception as e:  # rede, limite de pedidos, etc.
+            erro = str(e)
+        espera = 5 * (tentativa + 1)
+        print(f"  falhou ({erro[:120]}); nova tentativa em {espera}s")
+        time.sleep(espera)
+    sys.exit("O serviço de voz não respondeu após várias tentativas. Tente mais tarde.")
 
 
 # ------------------------------------------------------------------ entradas
@@ -185,7 +177,7 @@ def de_ficheiro(f: Path) -> dict:
 
 
 # --------------------------------------------------------------- principal
-def gerar(item: dict, voz: str) -> Path:
+def gerar(item: dict, voz: str, ritmo: str = "+0%") -> Path:
     texto = limpar(item["texto"])
     ps = paragrafos(texto)
     if not ps:
@@ -196,9 +188,9 @@ def gerar(item: dict, voz: str) -> Path:
     todos = [intro] + ps
     partes = blocos(todos)
     n_chars = sum(len(p) for p in todos)
-    print(f"→ {item['titulo']}  ({n_chars} caracteres, {len(partes)} pedido(s))")
+    print(f"→ {item['titulo']}  ({n_chars} caracteres, {len(partes)} parte(s))")
 
-    audio = b"".join(sintetizar(ssml(b, voz)) for b in partes)
+    audio = b"".join(sintetizar("\n\n".join(b), voz, ritmo) for b in partes)
 
     agora = datetime.now(timezone.utc)
     base = f"{agora:%Y-%m-%d}-{slug(item['titulo'])}"
@@ -222,7 +214,7 @@ def gerar(item: dict, voz: str) -> Path:
         "data": agora.isoformat(timespec="seconds"),
         "voz": voz,
         "caracteres": n_chars,
-        "segundos": int(len(audio) * 8 / 96000),   # MP3 a 96 kbps constantes
+        "segundos": int(len(audio) * 8 / (KBPS * 1000)),
     }
     destino.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"  guardado: {destino.relative_to(RAIZ)}")
@@ -241,6 +233,7 @@ def main():
     ap.add_argument("--pasta")
     a = ap.parse_args()
     voz = a.voz or cfg.get("voz", "pt-PT-RaquelNeural")
+    ritmo = cfg.get("ritmo", "+0%")
     feitos = 0
 
     url, texto = (a.url or "").strip(), (a.texto or "").strip()
@@ -254,13 +247,13 @@ def main():
             item["titulo"] = a.titulo
         if a.tipo:
             item["tipo"] = a.tipo
-        gerar(item, voz)
+        gerar(item, voz, ritmo)
         feitos += 1
     elif texto:
         primeira = next((l for l in texto.splitlines() if l.strip()), "Texto")
         item = {"titulo": a.titulo or primeira[:80], "texto": texto,
                 "fonte": a.fonte, "tipo": a.tipo or "outro"}
-        gerar(item, voz)
+        gerar(item, voz, ritmo)
         feitos += 1
 
     if a.pasta:
@@ -272,7 +265,7 @@ def main():
             item = de_ficheiro(f)
             if a.tipo:
                 item["tipo"] = a.tipo
-            mp3 = gerar(item, voz)
+            mp3 = gerar(item, voz, ritmo)
             if item["tipo"] == "email":
                 f.unlink()                                      # emails não ficam arquivados
             else:
