@@ -6,7 +6,7 @@
     <atom:link href="https://macoutinho-hub.github.io/biblioteca-audio/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Artigos, emails e resumos de livros para ouvir no carro.</description>
     <language>pt-PT</language>
-    <lastBuildDate>Fri, 04 Dec 2026 15:06:52 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 15:08:11 +0000</lastBuildDate>
     <itunes:author>Marco Coutinho</itunes:author>
     <itunes:summary>Artigos, emails e resumos de livros para ouvir no carro.</itunes:summary>
     <itunes:image href="https://macoutinho-hub.github.io/biblioteca-audio/capa.png"/>
@@ -14,6 +14,22 @@
     <itunes:category text="Education"/>
     <itunes:explicit>false</itunes:explicit>
     <itunes:block>Yes</itunes:block>
+    <item>
+      <title>Lições_de_inteligência_artificial_para_o_recrutamento</title>
+      <description>Lições_de_inteligência_artificial_para_o_recrutamento
+
+Fonte: NotebookLM</description>
+      <itunes:summary>Lições_de_inteligência_artificial_para_o_recrutamento
+
+Fonte: NotebookLM</itunes:summary>
+      <enclosure url="https://macoutinho-hub.github.io/biblioteca-audio/audios/2026-12-04-licoes-de-inteligencia-artificial-para-o-recrutamento-b0pw.m4a" length="8395769" type="audio/x-m4a"/>
+      <guid isPermaLink="false">2026-12-04-licoes-de-inteligencia-artificial-para-o-recrutamento-b0pw</guid>
+      <pubDate>Fri, 04 Dec 2026 15:07:35 +0000</pubDate>
+      <itunes:duration>688</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <category>resumo</category>
+    </item>
     <item>
       <title>Estudo alerta para atrasos no diagnóstico de Alzheimer e falta de consultas especializadas no SNS</title>
       <description>Um estudo nacional desenvolvido pelo grupo de Estudos do Envelhecimento Cerebral e Demências alerta para os atrasos no diagnóstico da doença de Alzheimer e para a falta de consultas especializadas no Serviço Nacional de Saúde. Este estudo revela que só 17 hospitais do SNS têm…

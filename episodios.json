@@ -4,6 +4,20 @@
   "feed": "https://macoutinho-hub.github.io/biblioteca-audio/feed.xml",
   "episodios": [
     {
+      "id": "2026-12-04-licoes-de-inteligencia-artificial-para-o-recrutamento-b0pw",
+      "ficheiro": "audios/2026-12-04-licoes-de-inteligencia-artificial-para-o-recrutamento-b0pw.m4a",
+      "url": "https://macoutinho-hub.github.io/biblioteca-audio/audios/2026-12-04-licoes-de-inteligencia-artificial-para-o-recrutamento-b0pw.m4a",
+      "mime": "audio/x-m4a",
+      "bytes": 8395769,
+      "segundos": 688,
+      "duracao": "11:28",
+      "titulo": "Lições_de_inteligência_artificial_para_o_recrutamento",
+      "descricao": "",
+      "tipo": "resumo",
+      "fonte": "NotebookLM",
+      "data": "2026-12-04T15:07:35+00:00"
+    },
+    {
       "id": "2026-12-04-estudo-alerta-para-atrasos-no-diagnostico-de-alzheimer-e-fal",
       "ficheiro": "audios/2026-12-04-estudo-alerta-para-atrasos-no-diagnostico-de-alzheimer-e-fal.mp3",
       "url": "https://macoutinho-hub.github.io/biblioteca-audio/audios/2026-12-04-estudo-alerta-para-atrasos-no-diagnostico-de-alzheimer-e-fal.mp3",
