@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca de Áudio</title>
 <link rel="alternate" type="application/rss+xml" title="Biblioteca de Áudio" href="feed.xml">
-<link rel="icon" href="capa.png">
-<link rel="apple-touch-icon" href="capa.png">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14161a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Biblioteca">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
   :root{
     --bg:#f6f4ef; --card:#fff; --ink:#1b1c1f; --mute:#6b6d72; --line:#e4e1d9;
@@ -22,7 +25,9 @@
   body{margin:0;background:var(--bg);color:var(--ink);
        font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
        padding-bottom:150px}
-  .wrap{max-width:760px;margin:0 auto;padding:24px 18px}
+  .wrap{max-width:760px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 24px calc(18px + env(safe-area-inset-left))}
+  @media (display-mode: standalone){ .so-browser{display:none!important} }
+  .marcador{display:inline-block;margin:8px 0;padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;cursor:grab}
   header{display:flex;gap:18px;align-items:center;margin-bottom:22px}
   header img{width:92px;height:92px;border-radius:14px;flex:none;box-shadow:0 2px 10px #0002}
   h1{font-size:1.55rem;margin:0 0 4px;letter-spacing:-.01em}
@@ -179,6 +184,13 @@
     <div class="estado" id="estado"></div>
   </div>
 
+  <details class="config so-browser">
+    <summary>Botão "Ouvir no carro" (Expresso e outros jornais com assinatura)</summary>
+    <p class="ajuda" style="margin-top:8px">No computador, arraste este botão para a barra de favoritos:</p>
+    <a class="marcador" id="marcador" href="#" onclick="event.preventDefault();aviso('Arraste o botão para a barra de favoritos')">📻 Ouvir no carro</a>
+    <p class="ajuda">Depois, com um artigo aberto (e a sessão do jornal iniciada), clique no favorito. A biblioteca abre com o texto já preenchido: confirme e carregue em <b>Criar áudio</b>.</p>
+  </details>
+
   <details class="config" id="config">
     <summary>Chave de acesso</summary>
     <div class="campo" style="margin-top:10px"><label for="fToken">Chave (token) do GitHub</label>
@@ -318,6 +330,7 @@ $('copiar').onclick = async () => {
 /* ------------------------------------------------------------ adicionar */
 const GH = 'https://api.github.com';
 let modo = 'link';
+let fonteRecebida = '';
 function repoPadrao(){
   const h = location.hostname, seg = location.pathname.split('/').filter(Boolean)[0];
   return h.endsWith('.github.io') && seg ? h.split('.')[0] + '/' + seg : '';
@@ -395,7 +408,7 @@ $('enviar').onclick = async () => {
         // enviado diretamente: o texto não fica guardado no repositório
         if (texto.length > 40000) throw new Error('Texto demasiado longo para email (máx. 40 000 caracteres).');
         await api('/actions/workflows/biblioteca.yml/dispatches', {method: 'POST',
-          body: JSON.stringify({ref: 'main', inputs: {url: '', texto, titulo, tipo}})});
+          body: JSON.stringify({ref: 'main', inputs: {url: '', texto, titulo, tipo, fonte: fonteRecebida}})});
       } else {
         // textos muito longos (livros) vão como ficheiro para entrada/
         const cab = (titulo ? `titulo: ${titulo}\n` : '') + `tipo: ${tipo}\n\n`;
@@ -414,6 +427,7 @@ $('enviar').onclick = async () => {
       await criarFicheiro(`audios/${base}${ext}`, await b64ficheiro(f), 'Novo áudio: ' + tit);
     }
     estado('✓ Pedido enviado. A preparar o áudio — demora 1 a 3 minutos. Pode fechar esta janela.');
+    fonteRecebida = '';
     $('fLink').value = ''; $('fTexto').value = ''; $('fTitulo').value = ''; $('fAudio').value = ''; $('contagem').textContent = '';
     acompanhar(inicio);
   }catch(e){
@@ -442,6 +456,46 @@ async function acompanhar(desde){
     }catch(e){ /* tenta de novo */ }
   }
 }
+
+/* -------------------------------------------- receber artigos (favorito / atalho) */
+const EXTRATOR = `(function(){
+  function t(e){return (e.innerText||'').replace(/\\s+\\n/g,'\\n').trim()}
+  var melhor=[],tam=0;
+  document.querySelectorAll('article,main,section,div').forEach(function(el){
+    var ps=[].slice.call(el.querySelectorAll(':scope>p,:scope>div>p,:scope>div>div>p')).map(t).filter(function(p){return p.length>40});
+    var n=ps.join('').length; if(n>tam){tam=n;melhor=ps}
+  });
+  var m=function(q){var x=document.querySelector(q);return x?x.content:''};
+  return {titulo:(m('meta[property="og:title"]')||document.title||'').trim(),
+          texto:melhor.join('\\n\\n'),
+          fonte:(m('meta[property="og:site_name"]')||location.hostname.replace(/^www\\./,'')).trim()};
+})()`;
+
+(function prepararMarcador(){
+  const alvo = location.origin + location.pathname.replace(/index\.html$/, '') + '#receber';
+  const codigo = `(function(){var d=${EXTRATOR};if(d.texto.length<300){alert('Não encontrei o texto do artigo nesta página.');return}`
+    + `var w=window.open(${JSON.stringify(alvo)},'biblioteca');var n=0;var i=setInterval(function(){try{w.postMessage({tipo:'biblioteca-artigo',dados:d},${JSON.stringify(location.origin)})}catch(e){}if(++n>60)clearInterval(i)},500);`
+    + `window.addEventListener('message',function(e){if(e.data==='biblioteca-ok')clearInterval(i)})})()`;
+  $('marcador').href = 'javascript:' + encodeURIComponent(codigo.replace(/\n\s*/g, ''));
+})();
+
+function preencherTexto(d){
+  abrirPainel();
+  if ($('formAdd').style.display === 'none') return;   // falta a chave
+  $('tabs').querySelector('[data-m=texto]').click();
+  $('fTexto').value = d.texto || ''; $('fTexto').oninput();
+  $('fTitulo').value = d.titulo || '';
+  $('fTipo').value = 'artigo';
+  fonteRecebida = d.fonte || '';
+  estado(`Artigo recebido${fonteRecebida ? ' de <b>' + esc(fonteRecebida) + '</b>' : ''}. Confirme e carregue em <b>Criar áudio</b>.`);
+}
+window.addEventListener('message', e => {
+  if (!e.data || e.data.tipo !== 'biblioteca-artigo') return;
+  try{ e.source.postMessage('biblioteca-ok', '*'); }catch(x){}
+  const d = e.data.dados || {};
+  preencherTexto({titulo: String(d.titulo || '').slice(0, 200), texto: String(d.texto || '').slice(0, 40000), fonte: String(d.fonte || '').slice(0, 100)});
+});
+if (location.hash === '#receber') history.replaceState(null, '', location.pathname);
 
 $('pp').innerHTML = ICON_PLAY;
 carregar();

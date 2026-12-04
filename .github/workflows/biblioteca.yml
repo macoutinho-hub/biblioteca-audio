@@ -9,7 +9,8 @@ on:
       - "entrada/**"
       - "config.json"
       - "index.html"
-      - "capa.png"
+      - "*.png"
+      - "*.webmanifest"
       - "scripts/**"
       - ".github/workflows/**"
   # botão "Run workflow" (no site ou na app GitHub) e Atalho do iPhone
@@ -29,6 +30,9 @@ on:
         type: choice
         options: [artigo, email, livro, resumo, outro]
         default: artigo
+      fonte:
+        description: "Fonte (opcional, ex.: Expresso)"
+        required: false
 
 permissions:
   contents: write
@@ -70,7 +74,8 @@ jobs:
           IN_TEXTO: ${{ inputs.texto }}
           IN_TITULO: ${{ inputs.titulo }}
           IN_TIPO: ${{ inputs.tipo }}
-        run: python scripts/ler_texto.py --url "$IN_URL" --texto "$IN_TEXTO" --titulo "$IN_TITULO" --tipo "$IN_TIPO"
+          IN_FONTE: ${{ inputs.fonte }}
+        run: python scripts/ler_texto.py --url "$IN_URL" --texto "$IN_TEXTO" --titulo "$IN_TITULO" --tipo "$IN_TIPO" --fonte "$IN_FONTE"
 
       - name: Ler textos da pasta entrada/
         run: python scripts/ler_texto.py --pasta entrada
@@ -98,7 +103,7 @@ jobs:
       - name: Preparar site
         run: |
           mkdir -p _site
-          cp -r index.html feed.xml episodios.json capa.png audios _site/
+          cp -r *.html *.png *.xml *.webmanifest episodios.json audios _site/
           rm -f _site/audios/.gitkeep
 
       - uses: actions/configure-pages@v5

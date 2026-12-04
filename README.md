@@ -52,6 +52,9 @@ Formatos aceites: mp3, m4a, wav (os WAV são convertidos para MP3 automaticament
 Para mudar o título ou o tipo depois, edite o `.json` com o mesmo nome.
 
 ### B. Artigo de jornal (link)
+
+A forma mais simples é usar a própria página: **+ Adicionar › Link**. Também pode fazê-lo pelo GitHub:
+
 - **No computador:** *Actions › Biblioteca › Run workflow* › colar o link › *Run*.
 - **No iPhone:** app GitHub › repositório › *Actions* › *Biblioteca* › *Run workflow*.
 - **Com um toque no iPhone:** ver o *Atalho*, mais abaixo.
@@ -81,27 +84,46 @@ Dica: peça ao Claude um resumo do livro "para ser ouvido": parágrafos corridos
 
 ---
 
-## Atalho do iPhone: "Ouvir no carro" (opcional)
+## A página como app (iPhone)
 
-Permite, no Safari ou no Mail, tocar em **Partilhar › Ouvir no carro** e o artigo entra na biblioteca.
+No Safari do iPhone, abra a biblioteca › **Partilhar › Adicionar ao ecrã principal**. Fica com ícone próprio e abre em ecrã inteiro, como uma app. A chave de acesso tem de ser colada uma vez dentro da app (**+ Adicionar › Chave de acesso**).
 
-1. No GitHub: *Settings (da conta) › Developer settings › Fine-grained tokens › Generate new token*.
-   - Repository access: **só** `biblioteca-audio`.
-   - Permissions › **Actions: Read and write**.
-   - Copie o token.
-2. Na app **Atalhos**, crie um atalho novo:
-   - *Detalhes* › ativar **Mostrar na Folha de Partilha** (tipos: URLs e Texto).
-   - Ação **Obter conteúdo do URL**:
-     - URL: `https://api.github.com/repos/macoutinho-hub/biblioteca-audio/actions/workflows/biblioteca.yml/dispatches`
-     - Método: **POST**
-     - Cabeçalhos: `Authorization` = `Bearer O_SEU_TOKEN` · `Accept` = `application/vnd.github+json`
-     - Corpo do pedido: **JSON** › `ref` = `main` · `inputs` (Dicionário) › `texto` = *Entrada do Atalho*
-   - Ação **Mostrar notificação**: "A preparar o áudio…"
-3. Dê-lhe o nome **Ouvir no carro**.
+## Jornais com assinatura (Expresso, Público…)
 
-Funciona com links (o script deteta que é um URL) e com texto selecionado. Textos muito longos (livros inteiros) devem ir por ficheiro em `entrada/`.
+O GitHub não consegue entrar com a sua assinatura. Por isso, o texto é lido a partir da página que tem aberta no seu browser, onde já tem sessão iniciada.
 
----
+### No computador: favorito "📻 Ouvir no carro"
+Na biblioteca: **+ Adicionar › Botão "Ouvir no carro"** › arraste o botão para a barra de favoritos.
+Com um artigo aberto, clique no favorito. A biblioteca abre com o texto preenchido; carregue em **Criar áudio**.
+
+### No iPhone: Atalho "Ouvir no carro"
+App **Atalhos** › **+** › nome **Ouvir no carro**:
+
+1. Toque em **ⓘ** (Detalhes) › ative **Mostrar na Folha de Partilha** › tipos: só **Páginas web do Safari**.
+2. Ação **Executar JavaScript na página web**, com este código:
+   ```js
+   var melhor=[],tam=0;
+   document.querySelectorAll('article,main,section,div').forEach(function(el){
+     var ps=[].slice.call(el.querySelectorAll(':scope>p,:scope>div>p,:scope>div>div>p'))
+       .map(function(e){return (e.innerText||'').trim()}).filter(function(p){return p.length>40});
+     var n=ps.join('').length; if(n>tam){tam=n;melhor=ps}
+   });
+   var m=function(q){var x=document.querySelector(q);return x?x.content:''};
+   completion({titulo:(m('meta[property="og:title"]')||document.title).trim(),
+     texto:melhor.join('\n\n').slice(0,40000),
+     fonte:(m('meta[property="og:site_name"]')||location.hostname.replace(/^www\./,'')).trim()});
+   ```
+3. Três ações **Obter valor do dicionário**, sobre o *Resultado do JavaScript*, com as chaves `titulo`, `texto` e `fonte`.
+4. Ação **Obter conteúdo do URL**:
+   - URL: `https://api.github.com/repos/macoutinho-hub/biblioteca-audio/actions/workflows/biblioteca.yml/dispatches`
+   - Método: **POST**
+   - Cabeçalhos: `Authorization` = `Bearer A_SUA_CHAVE` · `Accept` = `application/vnd.github+json`
+   - Corpo do pedido: **JSON** › `ref` = `main` · `inputs` = **Dicionário** com `url` (vazio), `texto`, `titulo`, `fonte` (os três valores do passo 3) e `tipo` = `artigo`
+5. Ação **Mostrar notificação**: "A preparar o áudio…".
+
+Uso: no Safari, com o artigo aberto › **Partilhar › Ouvir no carro**. Em 1 a 3 minutos, o episódio aparece na biblioteca e na app Podcasts.
+
+**Alternativa sem atalho:** no Safari, ative o modo Leitor (ícone **ᴀA**) › selecione e copie o texto › biblioteca › **+ Adicionar › Texto** › cole.
 
 ## Personalizar
 
