@@ -495,6 +495,17 @@ window.addEventListener('message', e => {
   const d = e.data.dados || {};
   preencherTexto({titulo: String(d.titulo || '').slice(0, 200), texto: String(d.texto || '').slice(0, 40000), fonte: String(d.fonte || '').slice(0, 100)});
 });
+// Atalho do iPhone: o artigo vem no próprio link (#artigo=...)
+function lerArtigoDoLink(){
+  if (!location.hash.startsWith('#artigo=')) return;
+  try{
+    const d = JSON.parse(decodeURIComponent(location.hash.slice(8)));
+    history.replaceState(null, '', location.pathname);
+    setTimeout(() => preencherTexto({titulo: String(d.titulo || '').slice(0, 200), texto: String(d.texto || '').slice(0, 40000), fonte: String(d.fonte || '').slice(0, 100)}), 300);
+  }catch(e){ history.replaceState(null, '', location.pathname); aviso('Não consegui ler o artigo recebido'); }
+}
+window.addEventListener('hashchange', lerArtigoDoLink);
+lerArtigoDoLink();
 if (location.hash === '#receber') history.replaceState(null, '', location.pathname);
 
 $('pp').innerHTML = ICON_PLAY;
