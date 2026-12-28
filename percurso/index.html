@@ -74,6 +74,9 @@
   .me{width:22px;height:22px;border-radius:50%;background:rgba(25,113,194,.25);display:flex;align-items:center;justify-content:center;animation:pulse 2s infinite}
   .me span{width:14px;height:14px;border-radius:50%;background:#1971c2;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(25,113,194,.45)}70%{box-shadow:0 0 0 14px rgba(25,113,194,0)}100%{box-shadow:0 0 0 0 rgba(25,113,194,0)}}
+  .undoctl{margin-top:10px!important}
+  .undoctl a{width:44px!important;height:44px!important;line-height:42px!important;font-size:24px!important;font-weight:700;color:var(--fg)}
+  .undoctl a[disabled],.undoctl a.dis{color:#c4c7cc!important;cursor:default;background:#fafafa}
   .toggle{display:none}
   .pt{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.4)}
   .pt.first{background:#2b8a3e;border-color:#fff}
@@ -121,7 +124,7 @@
     <!-- DESENHAR -->
     <div id="paneDraw">
       <div class="row">
-        <button id="undo">↶ Desfazer</button>
+        <button id="undo" disabled>↶ Desfazer</button>
         <button id="clear">🗑 Limpar</button>
         <button id="loop">⟲ Fechar volta</button>
         <button id="gpx">⬆ Exportar GPX</button>
@@ -263,10 +266,22 @@ function syncPointsToSegments(){
 }
 
 /* ---------------- pontos ---------------- */
+/* ---------------- desfazer / refazer ---------------- */
+let undoStack=[], redoStack=[];
+const snapState=()=>({p:points.map(x=>L.latLng(x.lat,x.lng)),g:segments.map(g=>g.slice())});
+function snapshot(){ undoStack.push(snapState()); if(undoStack.length>100) undoStack.shift(); redoStack=[]; updUndo(); }
+function restore(st){ markers.forEach(m=>map.removeLayer(m)); points=st.p.slice(); segments=st.g.map(g=>g.slice()); markers=points.map(makeMarker); render(); }
+function undo(){ if(!undoStack.length) return; redoStack.push(snapState()); restore(undoStack.pop()); updUndo(); }
+function redo(){ if(!redoStack.length) return; undoStack.push(snapState()); restore(redoStack.pop()); updUndo(); }
+function updUndo(){
+  const u=document.getElementById('fUndo'), r=document.getElementById('fRedo'); if(!u) return;
+  u.classList.toggle('dis',!undoStack.length); r.classList.toggle('dis',!redoStack.length); u.disabled=!undoStack.length; r.disabled=!redoStack.length; $('undo').disabled=!undoStack.length;
+}
 function icon(cls){return L.divIcon({className:'',html:`<div class="${cls}"></div>`,iconSize:[14,14],iconAnchor:[7,7]});}
 function makeMarker(ll){
   const mk=L.marker(ll,{draggable:true,icon:icon('pt')}).addTo(map);
   mk.on('dragend', async ()=>{
+    snapshot();
     const i=markers.indexOf(mk); points[i]=mk.getLatLng();
     const jobs=[];
     if(i>0) jobs.push(routeLeg(points[i-1],points[i]).then(g=>segments[i-1]=g));
@@ -277,7 +292,7 @@ function makeMarker(ll){
   return mk;
 }
 async function addPoint(ll){
-  ll=L.latLng(ll.lat,ll.lng);
+  snapshot(); ll=L.latLng(ll.lat,ll.lng);
   points.push(ll); markers.push(makeMarker(ll));
   if(points.length>1) segments.push(await routeLeg(points[points.length-2],ll));
   syncPointsToSegments(); render();
@@ -287,14 +302,14 @@ async function insertPoint(ll){
   let best=-1,bd=Infinity;
   segments.forEach((g,i)=>g.forEach(p=>{const d=map.distance(p,ll);if(d<bd){bd=d;best=i;}}));
   if(best<0) return addPoint(ll);
-  const i=best+1;
+  snapshot(); const i=best+1;
   points.splice(i,0,ll); markers.splice(i,0,makeMarker(ll));
   const [g1,g2]=await Promise.all([routeLeg(points[i-1],ll),routeLeg(ll,points[i+1])]);
   segments.splice(best,1,g1,g2); syncPointsToSegments(); render();
 }
 async function removePoint(i){
   if(i<0||i>=points.length) return;
-  map.removeLayer(markers[i]); markers.splice(i,1); points.splice(i,1);
+  snapshot(); map.removeLayer(markers[i]); markers.splice(i,1); points.splice(i,1);
   if(points.length<2) segments=[];
   else if(i===0) segments.shift();
   else if(i===points.length) segments.pop();
@@ -303,11 +318,11 @@ async function removePoint(i){
 }
 function clearAll(){ markers.forEach(m=>map.removeLayer(m)); points=[];segments=[];markers=[]; render(); }
 function loadPath(pts,segs){
-  clearAll(); points=pts.slice(); segments=segs.map(s=>s.slice()); markers=points.map(makeMarker); render();
+  snapshot(); clearAll(); points=pts.slice(); segments=segs.map(s=>s.slice()); markers=points.map(makeMarker); render();
 }
 async function rerouteAll(){
   if(points.length<2) return;
-  $('meta').textContent='A recalcular…';
+  snapshot(); $('meta').textContent='A recalcular…';
   segments=await Promise.all(points.slice(1).map((p,i)=>routeLeg(points[i],p)));
   syncPointsToSegments(); render();
 }
@@ -519,14 +534,30 @@ function setTab(t){
   tab=t; $('tabDraw').classList.toggle('on',t==='draw'); $('tabGen').classList.toggle('on',t==='gen');
   $('paneDraw').classList.toggle('hidden',t!=='draw'); $('paneGen').classList.toggle('hidden',t!=='gen');
   line.setStyle({opacity:t==='gen'?.35:.92});
+  const uc=document.querySelector('.undoctl'); if(uc) uc.style.display=t==='gen'?'none':'';
 }
 $('tabDraw').onclick=()=>setTab('draw');
 $('tabGen').onclick=()=>{ setTab('gen'); if(!genStart&&myPos){ setGenStart(myPos.ll); $('gStatus').textContent='Partida: a sua localização (toque no mapa para mudar).'; } };
 $('gGo').onclick=generate;
 
 map.on('click',e=>{ if(tab==='draw') addPoint(e.latlng); else setGenStart(e.latlng); });
-$('undo').onclick=()=>removePoint(points.length-1);
-$('clear').onclick=()=>{clearAll();setMsg();};
+$('undo').onclick=undo;
+$('clear').onclick=()=>{ if(!points.length) return; snapshot(); clearAll(); setMsg(); };
+// botões flutuantes no mapa
+const UndoCtl=L.Control.extend({options:{position:'topright'},onAdd(){
+  const d=L.DomUtil.create('div','leaflet-bar undoctl');
+  d.innerHTML='<a href="#" id="fUndo" role="button" title="Desfazer (Ctrl+Z)">↶</a><a href="#" id="fRedo" role="button" title="Refazer (Ctrl+Shift+Z)">↷</a>';
+  L.DomEvent.disableClickPropagation(d);
+  d.querySelector('#fUndo').onclick=e=>{e.preventDefault(); if(!e.currentTarget.disabled) undo();};
+  d.querySelector('#fRedo').onclick=e=>{e.preventDefault(); if(!e.currentTarget.disabled) redo();};
+  return d; }});
+new UndoCtl().addTo(map);
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.target.tagName==='INPUT') return;
+  const k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){ e.preventDefault(); undo(); }
+  else if((k==='z'&&e.shiftKey)||k==='y'){ e.preventDefault(); redo(); }
+});
 $('loop').onclick=()=>{ if(points.length>2) addPoint(points[0]); };
 $('snap').onchange=e=>{ snapping=e.target.checked; $('profileRow').style.opacity=snapping?1:.4; rerouteAll(); save(); };
 document.querySelectorAll('#profileRow button').forEach(b=>b.onclick=()=>{
@@ -714,7 +745,7 @@ function save(){ try{ localStorage.setItem('percurso2',JSON.stringify({points,se
   }catch(e){}
 })();
 if(!curLayer) setLayer('map');
-render();
+render(); updUndo();
 startLocation();
 </script>
 </body>
