@@ -92,6 +92,11 @@
   .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:#1f2328;color:#fff;padding:9px 14px;border-radius:20px;font-size:13px;z-index:3000;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:opacity .3s}
   .tabs button{white-space:nowrap}
   .cnt{display:inline-block;min-width:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;line-height:17px;vertical-align:1px}
+  .cloud{margin-top:12px;border-radius:10px;padding:9px 10px;font-size:13px;line-height:1.4}
+  .cloud.ok{background:#ebfbee;border:1px solid #b2f2bb}
+  .cloud.dirty{background:#fff4e6;border:1px solid #ffd8a8}
+  .cloud small{color:var(--mut)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c92a2a;margin-left:3px;vertical-align:2px}
   .toggle{display:none}
   .pt{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.4)}
   .pt.first{background:#2b8a3e;border-color:#fff}
@@ -176,8 +181,14 @@
 
     <!-- GUARDADOS -->
     <div id="paneSaved" class="hidden">
+      <div id="cloudBox" class="cloud"></div>
+      <div class="row">
+        <button id="cloudExp">☁️ Copiar para o iCloud</button>
+        <button id="cloudImp">📥 Importar</button>
+      </div>
+      <input type="file" id="cloudFile" accept=".json,application/json,text/plain" class="hidden">
       <div id="savedList"></div>
-      <div class="hint">Os percursos ficam guardados neste iPhone, dentro da app. Para os passar para outro aparelho, use 🔗 Partilhar.</div>
+      <div class="hint">Os percursos ficam guardados neste aparelho. «Copiar para o iCloud» guarda um ficheiro <b>percursos.json</b> no iCloud Drive; noutro aparelho use «Importar» e escolha esse ficheiro.</div>
     </div>
 
     <div class="lbl">Vista</div>
@@ -569,7 +580,7 @@ function setTab(t){
     $(b).classList.toggle('on',t===k); $(pn).classList.toggle('hidden',t!==k); });
   line.setStyle({opacity:t==='gen'?.35:.92});
   const uc=document.querySelector('.undoctl'); if(uc) uc.style.display=t==='draw'?'':'none';
-  if(t==='saved') renderSaved();
+  if(t==='saved'){ renderSaved(); renderCloud(); }
 }
 $('tabDraw').onclick=()=>setTab('draw');
 $('tabGen').onclick=()=>{ setTab('gen'); if(!genStart&&myPos){ setGenStart(myPos.ll); $('gStatus').textContent='Partida: a sua localização (toque no mapa para mudar).'; } };
@@ -793,16 +804,16 @@ function defaultName(){
   const d=new Date(), m=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.getMonth()];
   return `Percurso ${fmt(routeKm(),1)} km · ${d.getDate()} ${m}`;
 }
-function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d);
-  setTimeout(()=>{d.style.opacity=0;},2200); setTimeout(()=>d.remove(),2600); }
+function toast(t){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d);
+  setTimeout(()=>{d.style.opacity=0;},3200); setTimeout(()=>d.remove(),3600); }
 const getSaved=()=>{ try{ return JSON.parse(localStorage.getItem('percursos')||'[]'); }catch(e){ return []; } };
 function setSaved(a){ try{ localStorage.setItem('percursos',JSON.stringify(a)); return true; }catch(e){ toast('Não foi possível guardar neste aparelho.'); return false; } }
-function updSavedCount(){ const n=getSaved().length; $('tabSaved').innerHTML='📁 Guardados'+(n?` <small class="cnt">${n}</small>`:''); }
+function updSavedCount(){ const n=getSaved().length, d=dirtyCount(); $('tabSaved').innerHTML='📁 Guardados'+(n?` <small class="cnt">${n}</small>`:'')+(d?'<span class="dot"></span>':''); if(tab==='saved') renderCloud(); }
 function saveCurrent(name){
   const pk=packRoute(); if(!pk){ toast('Desenhe um percurso primeiro.'); return; }
-  const rec={id:Date.now().toString(36),name:name||defaultName(),date:Date.now(),km:routeKm(),
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:name||defaultName(),date:Date.now(),mod:Date.now(),km:routeKm(),
     up:elevData?Math.round(elevData.up):null,e:pk.e,w:pk.w};
-  const a=getSaved(); a.unshift(rec); if(setSaved(a)){ updSavedCount(); toast('Percurso guardado'); }
+  const a=getSaved(); a.unshift(rec); if(setSaved(a)){ updSavedCount(); toast('Percurso guardado · por copiar para o iCloud'); }
 }
 function shareUrl(name,e,w){
   const h=new URLSearchParams({n:name||'',p:e,w:w.join('.')});
@@ -839,15 +850,78 @@ function renderSaved(){
     el.querySelector('[data-a=share]').onclick=()=>shareRoute(r.name,r.e,r.w,r.km);
     el.querySelector('[data-a=ren]').onclick=()=>{
       const n=window.prompt('Novo nome:',r.name); if(n==null||!n.trim()) return;
-      const all=getSaved(), x=all.find(y=>y.id===r.id); if(x){ x.name=n.trim().slice(0,60); setSaved(all); renderSaved(); } };
+      const all=getSaved(), x=all.find(y=>y.id===r.id); if(x){ x.name=n.trim().slice(0,60); x.mod=Date.now(); setSaved(all); updSavedCount(); renderSaved(); } };
     const del=el.querySelector('[data-a=del]');
     del.onclick=()=>{
       if(!del.classList.contains('warn')){ del.classList.add('warn'); del.textContent='Apagar?'; setTimeout(()=>{ if(del.isConnected){ del.classList.remove('warn'); del.textContent='🗑'; } },3000); return; }
-      setSaved(getSaved().filter(y=>y.id!==r.id)); updSavedCount(); renderSaved(); toast('Percurso apagado');
+      setSaved(getSaved().filter(y=>y.id!==r.id)); addTomb(r.id); updSavedCount(); renderSaved(); toast('Percurso apagado');
     };
     box.appendChild(el);
   });
 }
+/* ---------------- cópia no iCloud (ficheiro percursos.json) ---------------- */
+const LS=(k,d)=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } };
+const LSset=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+const getTombs=()=>LS('percursos_apagados',[]);
+function addTomb(id){ const t=getTombs().filter(x=>x.id!==id); t.push({id,at:Date.now()}); LSset('percursos_apagados',t.slice(-500)); }
+const recMod=r=>r.mod||r.date||0;
+// estado da última cópia/importação: {routes:{id:mod}, tombs:{id:at}, at, kind}
+function curState(){ const R={},T={}; getSaved().forEach(r=>R[r.id]=recMod(r)); getTombs().forEach(t=>T[t.id]=t.at); return {routes:R,tombs:T}; }
+function dirtyCount(){
+  const c=LS('percursos_nuvem',null), cur=curState();
+  if(!c) return Object.keys(cur.routes).length;
+  let n=0;
+  for(const id in cur.routes) if(c.routes[id]!==cur.routes[id]) n++;
+  for(const id in cur.tombs) if(c.routes[id]!==undefined && !c.tombs[id]) n++;
+  return n;
+}
+function fmtWhen(ts){ const d=new Date(ts); return d.toLocaleDateString('pt-PT',{day:'numeric',month:'short'})+' às '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}); }
+function renderCloud(){
+  const c=LS('percursos_nuvem',null), n=dirtyCount(), box=$('cloudBox');
+  if(!getSaved().length && !c){ box.className='cloud'; box.innerHTML=''; return; }
+  if(n){ box.className='cloud dirty';
+    box.innerHTML=`☁️ <b>${n} alteraç${n>1?'ões':'ão'} por copiar para o iCloud</b>${c?`<br><small>Última ${c.kind==='imp'?'importação':'cópia'}: ${fmtWhen(c.at)}</small>`:''}`; }
+  else { box.className='cloud ok'; box.innerHTML=`☁️ <b>Cópia no iCloud em dia</b><br><small>Última ${c.kind==='imp'?'importação':'cópia'}: ${fmtWhen(c.at)}</small>`; }
+}
+async function cloudExport(){
+  const routes=getSaved(), tombs=getTombs();
+  if(!routes.length && !tombs.length){ toast('Ainda não há percursos guardados.'); return; }
+  const data={app:'percurso',versao:1,exportado:new Date().toISOString(),routes,deleted:tombs};
+  const file=new File([JSON.stringify(data)],'percursos.json',{type:'application/json'});
+  let ok=false;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); ok=true; }catch(e){ if(e&&e.name==='AbortError'){ return; } }
+  }
+  if(!ok){ const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download='percursos.json'; a.click(); ok=true; }
+  if(ok){ LSset('percursos_nuvem',{...curState(),at:Date.now(),kind:'exp'}); updSavedCount(); renderCloud();
+    toast('Escolha «Guardar em Ficheiros» › iCloud Drive e confirme «Substituir»'); }
+}
+function cloudImport(text){
+  let data; try{ data=JSON.parse(text); }catch(e){ toast('Ficheiro inválido.'); return; }
+  if(!data||!Array.isArray(data.routes)){ toast('Este ficheiro não tem percursos.'); return; }
+  const local=getSaved(), byId=new Map(local.map(r=>[r.id,r]));
+  const tombs=new Map(getTombs().map(t=>[t.id,t.at]));
+  (data.deleted||[]).forEach(t=>{ if(!tombs.has(t.id)||tombs.get(t.id)<t.at) tombs.set(t.id,t.at); });
+  let novos=0, atual=0, apag=0;
+  data.routes.forEach(r=>{
+    if(!r||!r.id||!r.e) return;
+    const t=tombs.get(r.id); if(t&&t>=recMod(r)) return;          // foi apagado depois
+    const mine=byId.get(r.id);
+    if(!mine){ byId.set(r.id,r); novos++; }
+    else if(recMod(r)>recMod(mine)){ byId.set(r.id,r); atual++; }
+  });
+  for(const [id,at] of tombs){ const r=byId.get(id); if(r&&at>=recMod(r)){ byId.delete(id); apag++; } }
+  const merged=[...byId.values()].sort((a,b)=>b.date-a.date);
+  setSaved(merged); LSset('percursos_apagados',[...tombs].map(([id,at])=>({id,at})).slice(-500));
+  // o que está no ficheiro passa a ser o estado conhecido da nuvem
+  const R={},T={}; data.routes.forEach(r=>{ if(r&&r.id) R[r.id]=recMod(r); }); (data.deleted||[]).forEach(t=>T[t.id]=t.at);
+  LSset('percursos_nuvem',{routes:R,tombs:T,at:Date.now(),kind:'imp'});
+  updSavedCount(); renderSaved(); renderCloud();
+  toast(novos||atual||apag?`Importado: ${novos} novo${novos!==1?'s':''}, ${atual} atualizado${atual!==1?'s':''}, ${apag} apagado${apag!==1?'s':''}`:'Já estava tudo em dia');
+}
+$('cloudExp').onclick=cloudExport;
+$('cloudImp').onclick=()=>$('cloudFile').click();
+$('cloudFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>cloudImport(rd.result); rd.readAsText(f); e.target.value=''; };
 $('tabSaved').onclick=()=>setTab('saved');
 $('saveBtn').onclick=()=>{
   if(points.length<2){ toast('Desenhe um percurso primeiro.'); return; }
