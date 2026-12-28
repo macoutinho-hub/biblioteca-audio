@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Percurso">
+<meta name="theme-color" content="#e8590c">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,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">
+<title>Percurso — distância e altimetria</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{--acc:#e8590c;--bg:#fff;--fg:#1f2328;--mut:#6b7280;--bd:#e5e7eb;--soft:#f6f7f9}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg)}
+  #map{position:absolute;inset:0}
+  .leaflet-top{top:env(safe-area-inset-top)}
+  .panel{position:absolute;z-index:1000;top:12px;left:12px;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 24px);
+    overflow:auto;background:var(--bg);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:14px}
+  .stats{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+  .dist{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .dist small{font-size:17px;font-weight:600;color:var(--mut);margin-left:3px}
+  .elev{text-align:right;font-size:13px;line-height:1.35}
+  .elev b{font-size:15px}
+  .up{color:#c92a2a}.down{color:#1971c2}
+  .meta{color:var(--mut);font-size:12px;margin-top:4px}
+  #chartWrap{position:relative;margin-top:10px;display:none}
+  #chart{width:100%;height:110px;display:block;touch-action:none;border-radius:8px;background:var(--soft)}
+  #chartTip{position:absolute;top:4px;right:6px;font-size:11px;color:var(--mut);pointer-events:none}
+  .tabs{display:flex;margin-top:12px;background:var(--soft);border-radius:10px;padding:3px}
+  .tabs button{flex:1;border:0;background:transparent;padding:7px;border-radius:8px;font-weight:600}
+  .tabs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--fg)}
+  .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  button{border:1px solid var(--bd);background:#f9fafb;border-radius:9px;padding:8px 10px;font-size:13px;cursor:pointer;color:var(--fg);font-family:inherit}
+  button:hover{background:#f1f3f5}
+  button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;width:100%;padding:10px}
+  button:disabled{opacity:.5;cursor:default}
+  .seg{display:flex;border:1px solid var(--bd);border-radius:9px;overflow:hidden}
+  .seg button{border:0;border-radius:0;border-right:1px solid var(--bd);padding:7px 9px}
+  .seg button:last-child{border-right:0}
+  .lbl{font-size:12px;color:var(--mut);margin-top:12px;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  label.opt{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px;cursor:pointer}
+  .field{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px}
+  .field input{width:72px;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:14px}
+  .search{display:flex;gap:6px;margin-top:10px}
+  .search input{flex:1;min-width:0;border:1px solid var(--bd);border-radius:9px;padding:8px 10px;font-size:14px}
+  .hint{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.4}
+  .msg{font-size:12px;color:#c92a2a;margin-top:8px}
+  .status{font-size:12px;color:var(--mut);margin-top:8px}
+  .cand{border:1px solid var(--bd);border-radius:10px;padding:9px 10px;margin-top:8px;cursor:pointer;display:flex;align-items:center;gap:10px}
+  .cand:hover{background:var(--soft)}
+  .cand .sw{width:14px;height:14px;border-radius:4px;flex:none}
+  .cand b{font-size:14px}
+  .cand span{font-size:12px;color:var(--mut)}
+  .toggle{display:none}
+  .pt{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .pt.first{background:#2b8a3e;border-color:#fff}
+  .pt.last{background:var(--acc);border-color:#fff}
+  .start{width:18px;height:18px;border-radius:50%;background:#2b8a3e;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .km{background:var(--acc);color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:1px 5px;white-space:nowrap;
+      box-shadow:0 1px 3px rgba(0,0,0,.3);transform:translate(-50%,-50%);display:inline-block}
+  .hidden{display:none!important}
+  @media (max-width:600px){
+    .panel{top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-height:58vh}
+    .panel.collapsed .body{display:none}
+    .toggle{display:inline-block;position:absolute;top:10px;right:10px;padding:4px 10px}
+    .stats{padding-right:44px}
+    .dist{font-size:30px}
+    input{font-size:16px!important}
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel" id="panel">
+  <button class="toggle" id="toggle">▾</button>
+  <div class="stats">
+    <div>
+      <div class="dist" id="dist">0,00<small>km</small></div>
+      <div class="meta" id="meta">0 pontos</div>
+    </div>
+    <div class="elev" id="elev"></div>
+  </div>
+  <div id="chartWrap"><canvas id="chart"></canvas><div id="chartTip"></div></div>
+
+  <div class="body">
+    <div class="tabs">
+      <button id="tabDraw" class="on">✏️ Desenhar</button>
+      <button id="tabGen">🎯 Gerar volta</button>
+    </div>
+
+    <!-- DESENHAR -->
+    <div id="paneDraw">
+      <div class="row">
+        <button id="undo">↶ Desfazer</button>
+        <button id="clear">🗑 Limpar</button>
+        <button id="loop">⟲ Fechar volta</button>
+        <button id="gpx">⬆ Exportar GPX</button>
+      </div>
+      <label class="opt"><input type="checkbox" id="snap" checked> Ajustar às ruas e caminhos</label>
+      <div class="field" id="profileRow">Perfil
+        <div class="seg"><button data-p="foot" class="on">🚶 A pé</button><button data-p="bike">🚲 Bicicleta</button></div>
+      </div>
+      <div class="field">Ritmo <input id="pace" value="5:30" inputmode="numeric"> min/km → <b id="time">—</b></div>
+      <div class="hint">Toque no mapa para acrescentar pontos. Arraste um ponto para o mover e toque nele para o apagar. Toque na linha para inserir um ponto intermédio.</div>
+    </div>
+
+    <!-- GERAR -->
+    <div id="paneGen" class="hidden">
+      <div class="hint" style="margin-top:12px">1. Toque no mapa para marcar a <b>partida</b> (ou use 📍).<br>2. Defina a distância e a subida e carregue em Gerar.</div>
+      <div class="field">Distância <input id="gD" value="8" inputmode="decimal"> km</div>
+      <div class="field">Subida <input id="gG" value="200" inputmode="numeric"> m</div>
+      <div class="row"><button id="gGo" class="primary">Gerar voltas</button></div>
+      <div class="status" id="gStatus"></div>
+      <div id="gList"></div>
+    </div>
+
+    <div class="lbl">Vista</div>
+    <div class="seg" id="layers">
+      <button data-l="map" class="on">Mapa</button><button data-l="sat">Satélite</button><button data-l="hyb">Híbrido</button><button data-l="topo">Relevo</button>
+    </div>
+    <div class="row"><button id="locate">📍 Onde estou</button></div>
+    <form class="search" id="searchForm">
+      <input id="q" placeholder="Procurar local…">
+      <button type="submit">Ir</button>
+    </form>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const ACC = '#e8590c';
+const map = L.map('map', {zoomControl:false}).setView([38.7369,-9.1427], 13);
+L.control.zoom({position:'topright'}).addTo(map);
+L.control.scale({imperial:false, position:'bottomright'}).addTo(map);
+
+/* ---------------- camadas ---------------- */
+const esri = s => `https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`;
+const esri2 = s => `https://services.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`;
+// cada camada tem várias fontes: se uma não carregar, passa-se automaticamente à seguinte
+const SAT = [
+  [esri('World_Imagery'),{maxZoom:19,attribution:'© Esri, Maxar'}],
+  [esri2('World_Imagery'),{maxZoom:19,attribution:'© Esri, Maxar'}],
+  ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',{maxZoom:17,maxNativeZoom:15,attribution:'Sentinel-2 cloudless © EOX'}]
+];
+const LABELS = [
+  [esri('Reference/World_Boundaries_and_Places'),{maxZoom:19}],
+  [esri2('Reference/World_Boundaries_and_Places'),{maxZoom:19}]
+];
+const ROADS = [
+  [esri('Reference/World_Transportation'),{maxZoom:19}],
+  [esri2('Reference/World_Transportation'),{maxZoom:19}]
+];
+const LAYERS = {
+  map:  [[[esri('World_Street_Map'),{maxZoom:19,attribution:'© Esri, © OpenStreetMap'}],
+          [esri2('World_Street_Map'),{maxZoom:19,attribution:'© Esri, © OpenStreetMap'}]]],
+  sat:  [SAT],
+  hyb:  [SAT, ROADS, LABELS],
+  topo: [[[esri('World_Topo_Map'),{maxZoom:19,attribution:'© Esri'}],
+          [esri2('World_Topo_Map'),{maxZoom:19,attribution:'© Esri'}],
+          ['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap, © OpenStreetMap'}]]]
+};
+const NAMES={map:'Mapa',sat:'Satélite',hyb:'Híbrido',topo:'Relevo'};
+let curLayer=null, active=[], layerSeq=0;
+function addChain(chain,seq,isBase){
+  let idx=0;
+  const tryNext=()=>{
+    if(seq!==layerSeq) return;
+    const [url,opt]=chain[idx];
+    const tl=L.tileLayer(url,opt); let ok=0,bad=0,switched=false;
+    tl.on('tileload',()=>{ok++;});
+    tl.on('tileerror',()=>{ bad++;
+      if(!switched && ok===0 && bad>=3){
+        switched=true; map.removeLayer(tl); active=active.filter(l=>l!==tl);
+        if(++idx<chain.length) tryNext();
+        else if(isBase) setMsg(`Não foi possível carregar a vista ${NAMES[curLayer]} neste dispositivo/rede.`);
+      }});
+    tl.addTo(map); active.push(tl);
+    if(isBase) tl.bringToBack();
+  };
+  tryNext();
+}
+function setLayer(k){
+  active.forEach(l=>map.removeLayer(l)); active=[]; setMsg();
+  curLayer=k; const seq=++layerSeq;
+  LAYERS[k].forEach((chain,i)=>addChain(chain,seq,i===0));
+  document.querySelectorAll('#layers button').forEach(b=>b.classList.toggle('on',b.dataset.l===k));
+  save();
+}
+document.querySelectorAll('#layers button').forEach(b=>b.onclick=()=>setLayer(b.dataset.l));
+
+/* ---------------- estado ---------------- */
+let points=[], segments=[], markers=[];
+let snapping=true, profile='foot', tab='draw';
+let elevData=null;               // {d:[m], e:[m], ll:[LatLng]}
+const line = L.polyline([], {color:ACC, weight:5, opacity:.92, bubblingMouseEvents:false}).addTo(map);
+const kmLayer = L.layerGroup().addTo(map);
+const hoverMk = L.circleMarker([0,0],{radius:7,color:'#fff',weight:3,fillColor:'#1f2328',fillOpacity:1});
+
+/* ---------------- utilitários ---------------- */
+const fmt=(n,d=2)=>n.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const segLen=seg=>{let d=0;for(let i=1;i<seg.length;i++)d+=map.distance(seg[i-1],seg[i]);return d;};
+const pathLen=p=>segLen(p);
+function fullPath(){
+  if(!points.length) return [];
+  const out=[L.latLng(points[0])]; segments.forEach(g=>out.push(...g.slice(1))); return out;
+}
+function parsePace(s){const m=String(s).trim().match(/^(\d+)(?:[:.,](\d{1,2}))?$/);return m?(+m[1])*60+(+(m[2]||0)):null;}
+function setMsg(t){$('msg').textContent=t||'';}
+function dest(ll,brg,dist){ // ponto a uma distância (m) e rumo (graus)
+  const R=6371000,δ=dist/R,θ=brg*Math.PI/180,φ1=ll.lat*Math.PI/180,λ1=ll.lng*Math.PI/180;
+  const φ2=Math.asin(Math.sin(φ1)*Math.cos(δ)+Math.cos(φ1)*Math.sin(δ)*Math.cos(θ));
+  const λ2=λ1+Math.atan2(Math.sin(θ)*Math.sin(δ)*Math.cos(φ1),Math.cos(δ)-Math.sin(φ1)*Math.sin(φ2));
+  return L.latLng(φ2*180/Math.PI,λ2*180/Math.PI);
+}
+
+/* ---------------- encaminhamento (OSRM / routing.openstreetmap.de) ---------------- */
+const ROUTER = p => `https://routing.openstreetmap.de/routed-${p}/route/v1/${p==='bike'?'bike':'foot'}/`;
+async function osrm(pts){
+  const coords=pts.map(p=>`${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
+  const r=await fetch(ROUTER(profile)+coords+'?overview=full&geometries=geojson');
+  const j=await r.json();
+  if(j.code!=='Ok') throw new Error(j.code);
+  return {geom:j.routes[0].geometry.coordinates.map(c=>L.latLng(c[1],c[0])),
+          wps:j.waypoints.map(w=>L.latLng(w.location[1],w.location[0]))};
+}
+async function routeLeg(a,b){
+  if(!snapping) return [L.latLng(a),L.latLng(b)];
+  try{ const {geom}=await osrm([a,b]); setMsg(); return geom; }
+  catch(e){ setMsg('Não foi possível ajustar este troço às ruas — ficou em linha reta.'); return [L.latLng(a),L.latLng(b)]; }
+}
+// coloca os pontos nas extremidades reais dos troços (ficam "colados" à rua)
+function syncPointsToSegments(){
+  segments.forEach((g,i)=>{ points[i]=g[0]; points[i+1]=g[g.length-1]; });
+  markers.forEach((m,i)=>m.setLatLng(points[i]));
+}
+
+/* ---------------- pontos ---------------- */
+function icon(cls){return L.divIcon({className:'',html:`<div class="${cls}"></div>`,iconSize:[14,14],iconAnchor:[7,7]});}
+function makeMarker(ll){
+  const mk=L.marker(ll,{draggable:true,icon:icon('pt')}).addTo(map);
+  mk.on('dragend', async ()=>{
+    const i=markers.indexOf(mk); points[i]=mk.getLatLng();
+    const jobs=[];
+    if(i>0) jobs.push(routeLeg(points[i-1],points[i]).then(g=>segments[i-1]=g));
+    if(i<points.length-1) jobs.push(routeLeg(points[i],points[i+1]).then(g=>segments[i]=g));
+    await Promise.all(jobs); syncPointsToSegments(); render();
+  });
+  mk.on('click', ()=>removePoint(markers.indexOf(mk)));
+  return mk;
+}
+async function addPoint(ll){
+  ll=L.latLng(ll.lat,ll.lng);
+  points.push(ll); markers.push(makeMarker(ll));
+  if(points.length>1) segments.push(await routeLeg(points[points.length-2],ll));
+  syncPointsToSegments(); render();
+}
+async function insertPoint(ll){
+  // descobre em que troço foi o toque e divide-o
+  let best=-1,bd=Infinity;
+  segments.forEach((g,i)=>g.forEach(p=>{const d=map.distance(p,ll);if(d<bd){bd=d;best=i;}}));
+  if(best<0) return addPoint(ll);
+  const i=best+1;
+  points.splice(i,0,ll); markers.splice(i,0,makeMarker(ll));
+  const [g1,g2]=await Promise.all([routeLeg(points[i-1],ll),routeLeg(ll,points[i+1])]);
+  segments.splice(best,1,g1,g2); syncPointsToSegments(); render();
+}
+async function removePoint(i){
+  if(i<0||i>=points.length) return;
+  map.removeLayer(markers[i]); markers.splice(i,1); points.splice(i,1);
+  if(points.length<2) segments=[];
+  else if(i===0) segments.shift();
+  else if(i===points.length) segments.pop();
+  else segments.splice(i-1,2,await routeLeg(points[i-1],points[i]));
+  syncPointsToSegments(); render();
+}
+function clearAll(){ markers.forEach(m=>map.removeLayer(m)); points=[];segments=[];markers=[]; render(); }
+function loadPath(pts,segs){
+  clearAll(); points=pts.slice(); segments=segs.map(s=>s.slice()); markers=points.map(makeMarker); render();
+}
+async function rerouteAll(){
+  if(points.length<2) return;
+  $('meta').textContent='A recalcular…';
+  segments=await Promise.all(points.slice(1).map((p,i)=>routeLeg(points[i],p)));
+  syncPointsToSegments(); render();
+}
+line.on('click',e=>{ L.DomEvent.stopPropagation(e); if(tab==='draw') insertPoint(e.latlng); });
+
+/* ---------------- desenho/estatísticas ---------------- */
+function render(){
+  const path=fullPath();
+  line.setLatLngs(path);
+  const m=pathLen(path), km=m/1000;
+  $('dist').innerHTML = km<1 ? Math.round(m)+'<small>m</small>' : fmt(km)+'<small>km</small>';
+  $('meta').textContent = points.length+' ponto'+(points.length===1?'':'s');
+  const p=parsePace($('pace').value);
+  if(p&&km>0){const t=Math.round(km*p),h=Math.floor(t/3600),mi=Math.floor(t%3600/60),s=t%60;
+    $('time').textContent=h?`${h} h ${String(mi).padStart(2,'0')} min`:`${mi} min ${String(s).padStart(2,'0')} s`;}
+  else $('time').textContent='—';
+  markers.forEach((mk,i)=>mk.setIcon(icon(i===0?'pt first':(i===markers.length-1?'pt last':'pt'))));
+  drawKmMarks(path);
+  scheduleElevation(path);
+  save();
+}
+function drawKmMarks(path){
+  kmLayer.clearLayers(); let acc=0,next=1000;
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],d=map.distance(a,b);
+    while(acc+d>=next){const f=(next-acc)/d;
+      L.marker(L.latLng(a.lat+(b.lat-a.lat)*f,a.lng+(b.lng-a.lng)*f),{interactive:false,
+        icon:L.divIcon({className:'',html:`<span class="km">${next/1000}</span>`,iconSize:[0,0]})}).addTo(kmLayer);
+      next+=1000;}
+    acc+=d;
+  }
+}
+
+/* ---------------- altimetria (Open-Meteo, modelo Copernicus 90 m) ---------------- */
+const elevCache=new Map();
+function resample(path,step){
+  if(path.length<2) return {ll:[],d:[]};
+  const ll=[path[0]],d=[0]; let acc=0,next=step;
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i],seg=map.distance(a,b);
+    while(acc+seg>=next){const f=(next-acc)/seg;ll.push(L.latLng(a.lat+(b.lat-a.lat)*f,a.lng+(b.lng-a.lng)*f));d.push(next);next+=step;}
+    acc+=seg;
+  }
+  ll.push(path[path.length-1]); d.push(acc); return {ll,d};
+}
+async function getElevations(lls){
+  const key=p=>p.lat.toFixed(4)+','+p.lng.toFixed(4);
+  const miss=[...new Set(lls.map(key).filter(k=>!elevCache.has(k)))];
+  for(let i=0;i<miss.length;i+=100){
+    const chunk=miss.slice(i,i+100);
+    const lat=chunk.map(k=>k.split(',')[0]).join(','), lng=chunk.map(k=>k.split(',')[1]).join(',');
+    const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lng}`);
+    const j=await r.json(); if(!j.elevation) throw new Error('elev');
+    chunk.forEach((k,n)=>elevCache.set(k,j.elevation[n]));
+  }
+  return lls.map(p=>elevCache.get(key(p)));
+}
+function gainLoss(e){
+  const s=e.map((v,i)=>{const a=e[Math.max(0,i-1)],c=e[Math.min(e.length-1,i+1)];return (a+v+c)/3;}); // suaviza ruído
+  let up=0,dn=0; for(let i=1;i<s.length;i++){const d=s[i]-s[i-1]; if(d>0)up+=d; else dn-=d;}
+  return {up,dn};
+}
+async function elevationFor(path){
+  const len=pathLen(path); const step=Math.max(40,len/300);
+  const {ll,d}=resample(path,step); const e=await getElevations(ll);
+  return {ll,d,e,...gainLoss(e)};
+}
+let elevTimer=null, elevSeq=0;
+function scheduleElevation(path){
+  clearTimeout(elevTimer);
+  if(path.length<2){ elevData=null; $('elev').innerHTML=''; $('chartWrap').style.display='none'; return; }
+  $('elev').innerHTML='<span class="meta">a calcular altimetria…</span>';
+  const seq=++elevSeq;
+  elevTimer=setTimeout(async()=>{
+    try{ const r=await elevationFor(path); if(seq!==elevSeq) return; elevData=r; showElevation(); }
+    catch(e){ if(seq===elevSeq) $('elev').innerHTML='<span class="meta">altimetria indisponível</span>'; }
+  },500);
+}
+function showElevation(){
+  const {e,up,dn}=elevData;
+  $('elev').innerHTML=`<b class="up">↑ ${Math.round(up)} m</b><br><b class="down">↓ ${Math.round(dn)} m</b><br><span class="meta">${Math.round(Math.min(...e))}–${Math.round(Math.max(...e))} m</span>`;
+  $('chartWrap').style.display='block'; drawChart();
+}
+function drawChart(hi=-1){
+  if(!elevData) return;
+  const cv=$('chart'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.scale(dpr,dpr); c.clearRect(0,0,W,H);
+  const {d,e}=elevData, maxD=d[d.length-1]||1;
+  let lo=Math.min(...e),hi2=Math.max(...e); const pad=Math.max(10,(hi2-lo)*.15); lo-=pad; hi2+=pad;
+  const X=v=>8+(W-16)*v/maxD, Y=v=>H-16-(H-26)*(v-lo)/(hi2-lo);
+  // grelha
+  c.fillStyle='#9ca3af'; c.font='10px system-ui'; c.textAlign='left';
+  c.fillText(Math.round(hi2-pad)+' m',10,12); c.fillText(Math.round(lo+pad)+' m',10,H-20);
+  c.textAlign='center';
+  for(let k=0;k<=maxD/1000;k+=maxD>10000?2:1){c.fillText(k,X(k*1000),H-3);}
+  // área
+  c.beginPath(); c.moveTo(X(0),H-16); d.forEach((v,i)=>c.lineTo(X(v),Y(e[i]))); c.lineTo(X(maxD),H-16); c.closePath();
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(232,89,12,.45)'); g.addColorStop(1,'rgba(232,89,12,.05)');
+  c.fillStyle=g; c.fill();
+  c.beginPath(); d.forEach((v,i)=>i?c.lineTo(X(v),Y(e[i])):c.moveTo(X(v),Y(e[i]))); c.strokeStyle=ACC; c.lineWidth=2; c.stroke();
+  if(hi>=0){ c.strokeStyle='#1f2328'; c.lineWidth=1; c.beginPath(); c.moveTo(X(d[hi]),4); c.lineTo(X(d[hi]),H-16); c.stroke();
+    c.fillStyle='#1f2328'; c.beginPath(); c.arc(X(d[hi]),Y(e[hi]),4,0,7); c.fill(); }
+}
+function chartHover(ev){
+  if(!elevData) return;
+  const cv=$('chart'),r=cv.getBoundingClientRect(),W=r.width,maxD=elevData.d[elevData.d.length-1];
+  const v=Math.max(0,Math.min(1,(ev.clientX-r.left-8)/(W-16)))*maxD;
+  let i=0; while(i<elevData.d.length-1&&elevData.d[i]<v) i++;
+  drawChart(i); hoverMk.setLatLng(elevData.ll[i]).addTo(map);
+  // inclinação local (±100 m)
+  const j0=Math.max(0,i-2),j1=Math.min(elevData.d.length-1,i+2),dd=elevData.d[j1]-elevData.d[j0];
+  const gr=dd>0?(elevData.e[j1]-elevData.e[j0])/dd*100:0;
+  $('chartTip').textContent=`${fmt(elevData.d[i]/1000)} km · ${Math.round(elevData.e[i])} m · ${gr>=0?'+':''}${gr.toFixed(0)}%`;
+}
+function chartLeave(){ drawChart(); map.removeLayer(hoverMk); $('chartTip').textContent=''; }
+$('chart').addEventListener('pointermove',chartHover);
+$('chart').addEventListener('pointerdown',chartHover);
+$('chart').addEventListener('pointerleave',chartLeave);
+window.addEventListener('resize',()=>drawChart());
+
+function fitPath(ll){
+  if(!ll.length) return;
+  const pan=$('panel'), mobile=innerWidth<=600, h=pan.offsetHeight, w=pan.offsetWidth;
+  const opt=mobile?{paddingTopLeft:[30,40],paddingBottomRight:[30,h+30]}:{paddingTopLeft:[w+40,40],paddingBottomRight:[40,40]};
+  map.fitBounds(L.latLngBounds(ll),opt);
+}
+/* ---------------- gerar volta ---------------- */
+let genStart=null, genMk=null, previews=L.layerGroup().addTo(map), genBusy=false;
+const PCOL=['#e8590c','#1971c2','#2f9e44'];
+function setGenStart(ll){
+  genStart=L.latLng(ll.lat,ll.lng);
+  if(genMk) genMk.setLatLng(genStart); else genMk=L.marker(genStart,{draggable:true,icon:L.divIcon({className:'',html:'<div class="start"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(map);
+  genMk.off('dragend').on('dragend',()=>genStart=genMk.getLatLng());
+}
+function loopWaypoints(S,brg,n,r){
+  const C=dest(S,brg,r), a0=(brg+180)%360, out=[];
+  for(let k=1;k<=n;k++) out.push(dest(C,a0+k*360/(n+1),r));
+  return out;
+}
+async function pool(tasks,limit,onDone){
+  const res=[]; let i=0;
+  async function worker(){ while(i<tasks.length){ const k=i++; try{res[k]=await tasks[k]();}catch(e){res[k]=null;} onDone&&onDone(); } }
+  await Promise.all(Array.from({length:limit},worker)); return res;
+}
+async function generate(){
+  if(genBusy) return;
+  if(!genStart){ $('gStatus').textContent='Primeiro toque no mapa para marcar a partida.'; return; }
+  const D=parseFloat(String($('gD').value).replace(',','.'))*1000, G=parseFloat($('gG').value)||0;
+  if(!(D>=1000&&D<=60000)){ $('gStatus').textContent='Indique uma distância entre 1 e 60 km.'; return; }
+  genBusy=true; $('gGo').disabled=true; previews.clearLayers(); $('gList').innerHTML='';
+  const S=genStart, combos=[];
+  for(let b=0;b<360;b+=45) for(const n of [2,3]) combos.push({b:b+(n===3?22:0),n});
+  let done=0;
+  const tasks=combos.map(({b,n})=>async()=>{
+    const poly=(n+1)*2*Math.sin(Math.PI/(n+1));
+    let r=D/1.3/poly, best=null;
+    for(let it=0;it<3;it++){
+      const wps=loopWaypoints(S,b,n,r);
+      const {geom,wps:snapped}=await osrm([S,...wps,S]);
+      const len=pathLen(geom);
+      best={geom,snapped,len};
+      if(Math.abs(len-D)/D<0.05) break;
+      r*=Math.max(.5,Math.min(1.8,D/len));
+    }
+    const el=await elevationFor(best.geom);
+    const score=2*Math.abs(best.len-D)/D + Math.abs(el.up-G)/Math.max(G,60);
+    return {...best,up:el.up,dn:el.dn,score};
+  });
+  const tick=()=>{done++; $('gStatus').textContent=`A calcular voltas… ${done}/${tasks.length}`;};
+  $('gStatus').textContent=`A calcular voltas… 0/${tasks.length}`;
+  const res=(await pool(tasks,3,tick)).filter(Boolean).sort((a,b)=>a.score-b.score);
+  // remove voltas quase iguais
+  const picks=[]; for(const c of res){ if(picks.every(p=>Math.abs(p.len-c.len)>150||Math.abs(p.up-c.up)>8)) picks.push(c); if(picks.length===3) break; }
+  genBusy=false; $('gGo').disabled=false;
+  if(!picks.length){ $('gStatus').textContent='Não foi possível gerar voltas a partir deste ponto. Tente outro sítio.'; return; }
+  const bestUp=picks[0].up;
+  $('gStatus').textContent = Math.abs(bestUp-G)>Math.max(40,G*.25)
+    ? `O mais próximo possível aqui: ${Math.round(bestUp)} m de subida. Toque numa opção para a usar.`
+    : 'Toque numa opção para a usar e editar.';
+  const bounds=L.latLngBounds([S]);
+  picks.forEach((c,k)=>{
+    const pl=L.polyline(c.geom,{color:PCOL[k],weight:k?4:6,opacity:k?.7:.95,dashArray:k?'8 6':null,bubblingMouseEvents:false}).addTo(previews);
+    pl.on('click',e=>{L.DomEvent.stopPropagation(e);choose(c);});
+    c.geom.forEach(p=>bounds.extend(p));
+    const div=document.createElement('div'); div.className='cand';
+    div.innerHTML=`<div class="sw" style="background:${PCOL[k]}"></div><div><b>Opção ${k+1} · ${fmt(c.len/1000)} km</b><br><span>↑ ${Math.round(c.up)} m · ↓ ${Math.round(c.dn)} m</span></div>`;
+    div.onclick=()=>choose(c);
+    div.onmouseenter=()=>pl.setStyle({weight:8,opacity:1}); div.onmouseleave=()=>pl.setStyle({weight:k?4:6,opacity:k?.7:.95});
+    $('gList').appendChild(div);
+  });
+  fitPath([bounds.getSouthWest(),bounds.getNorthEast()]);
+}
+function choose(c){
+  // divide a geometria pelos pontos de passagem para continuar editável
+  const pts=c.snapped, segs=[]; let start=0;
+  for(let w=1;w<pts.length;w++){
+    let end=c.geom.length-1;
+    if(w<pts.length-1){ let bd=Infinity;
+      for(let i=start+1;i<c.geom.length-1;i++){const d=map.distance(c.geom[i],pts[w]); if(d<bd){bd=d;end=i;}} }
+    segs.push(c.geom.slice(start,end+1)); start=end;
+  }
+  previews.clearLayers(); $('gList').innerHTML=''; $('gStatus').textContent='';
+  if(genMk){map.removeLayer(genMk);genMk=null;} genStart=null;
+  setTab('draw'); $('panel').scrollTop=0; loadPath(pts,segs); fitPath(c.geom);
+}
+
+/* ---------------- interface ---------------- */
+function setTab(t){
+  tab=t; $('tabDraw').classList.toggle('on',t==='draw'); $('tabGen').classList.toggle('on',t==='gen');
+  $('paneDraw').classList.toggle('hidden',t!=='draw'); $('paneGen').classList.toggle('hidden',t!=='gen');
+  line.setStyle({opacity:t==='gen'?.35:.92});
+}
+$('tabDraw').onclick=()=>setTab('draw');
+$('tabGen').onclick=()=>setTab('gen');
+$('gGo').onclick=generate;
+
+map.on('click',e=>{ if(tab==='draw') addPoint(e.latlng); else setGenStart(e.latlng); });
+$('undo').onclick=()=>removePoint(points.length-1);
+$('clear').onclick=()=>{clearAll();setMsg();};
+$('loop').onclick=()=>{ if(points.length>2) addPoint(points[0]); };
+$('snap').onchange=e=>{ snapping=e.target.checked; $('profileRow').style.opacity=snapping?1:.4; rerouteAll(); save(); };
+document.querySelectorAll('#profileRow button').forEach(b=>b.onclick=()=>{
+  profile=b.dataset.p; document.querySelectorAll('#profileRow button').forEach(x=>x.classList.toggle('on',x===b));
+  rerouteAll(); save();
+});
+$('pace').oninput=render;
+
+$('locate').onclick=()=>{
+  if(!navigator.geolocation){ setMsg('Localização indisponível neste browser.'); return; }
+  navigator.geolocation.getCurrentPosition(p=>{
+    const ll=L.latLng(p.coords.latitude,p.coords.longitude); map.setView(ll,16);
+    if(tab==='gen') setGenStart(ll);
+  },()=>setMsg('Não foi possível obter a localização.'));
+};
+$('searchForm').onsubmit=async e=>{
+  e.preventDefault(); const q=$('q').value.trim(); if(!q) return;
+  const c=map.getCenter();
+  try{ const r=await fetch(`https://photon.komoot.io/api/?limit=1&lat=${c.lat}&lon=${c.lng}&q=`+encodeURIComponent(q));
+    const j=await r.json(); if(!j.features||!j.features.length){setMsg('Local não encontrado.');return;}
+    const [lon,lat]=j.features[0].geometry.coordinates; setMsg(); map.setView([lat,lon],15); return;
+  }catch(err){}
+  try{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
+    const j=await r.json(); if(!j.length){setMsg('Local não encontrado.');return;}
+    setMsg(); map.setView([+j[0].lat,+j[0].lon],15);
+  }catch(err){ setMsg('Pesquisa indisponível.'); }
+};
+$('gpx').onclick=()=>{
+  const path=fullPath(); if(path.length<2){ setMsg('Desenhe pelo menos dois pontos.'); return; }
+  const ek=p=>elevCache.get(p.lat.toFixed(4)+','+p.lng.toFixed(4));
+  const pts=path.map(p=>{const e=ek(p);return `    <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lng.toFixed(6)}">${e!=null?`<ele>${e}</ele>`:''}</trkpt>`;}).join('\n');
+  const gpx=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Percurso" xmlns="http://www.topografix.com/GPX/1/1">\n  <trk><name>Percurso ${fmt(pathLen(path)/1000)} km</name><trkseg>\n${pts}\n  </trkseg></trk>\n</gpx>`;
+  const file=new File([gpx],'percurso.gpx',{type:'application/gpx+xml'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:'Percurso'}).catch(()=>{}); return;
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(file);
+  a.download='percurso.gpx'; a.click();
+};
+$('toggle').onclick=()=>{ const c=$('panel').classList.toggle('collapsed'); $('toggle').textContent=c?'▴':'▾'; };
+
+/* ---------------- guardar no browser ---------------- */
+function save(){ try{ localStorage.setItem('percurso2',JSON.stringify({points,segments,snapping,profile,pace:$('pace').value,layer:curLayer,gD:$('gD').value,gG:$('gG').value})); }catch(e){} }
+(function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem('percurso2')||'null'); if(!s) return;
+    snapping=s.snapping!==false; $('snap').checked=snapping; $('profileRow').style.opacity=snapping?1:.4;
+    profile=s.profile||'foot'; document.querySelectorAll('#profileRow button').forEach(x=>x.classList.toggle('on',x.dataset.p===profile));
+    if(s.pace) $('pace').value=s.pace; if(s.gD) $('gD').value=s.gD; if(s.gG) $('gG').value=s.gG;
+    if(s.layer&&LAYERS[s.layer]) setLayer(s.layer);
+    points=(s.points||[]).map(p=>L.latLng(p.lat,p.lng));
+    segments=(s.segments||[]).map(g=>g.map(p=>L.latLng(p.lat,p.lng)));
+    markers=points.map(makeMarker);
+    if(points.length>1) setTimeout(()=>fitPath(fullPath()),50);
+  }catch(e){}
+})();
+if(!curLayer) setLayer('map');
+render();
+</script>
+</body>
+</html>

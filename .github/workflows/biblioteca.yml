@@ -9,6 +9,7 @@ on:
       - "entrada/**"
       - "config.json"
       - "index.html"
+      - "percurso/**"
       - "*.png"
       - "*.webmanifest"
       - "scripts/**"
@@ -104,6 +105,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r *.html *.png *.xml *.webmanifest episodios.json audios _site/
+          cp -r percurso _site/
           rm -f _site/audios/.gitkeep
 
       - uses: actions/configure-pages@v5
