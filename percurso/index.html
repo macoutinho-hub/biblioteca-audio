@@ -71,6 +71,9 @@
   .pin.sel svg path{fill:#1f2328}
   .pp b{font-size:14px}.pp span{display:block;color:var(--mut);font-size:12px;margin:2px 0 8px}
   .pp button{display:block;width:100%;margin-top:5px;text-align:left}
+  .me{width:22px;height:22px;border-radius:50%;background:rgba(25,113,194,.25);display:flex;align-items:center;justify-content:center;animation:pulse 2s infinite}
+  .me span{width:14px;height:14px;border-radius:50%;background:#1971c2;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(25,113,194,.45)}70%{box-shadow:0 0 0 14px rgba(25,113,194,0)}100%{box-shadow:0 0 0 0 rgba(25,113,194,0)}}
   .toggle{display:none}
   .pt{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.4)}
   .pt.first{background:#2b8a3e;border-color:#fff}
@@ -518,7 +521,7 @@ function setTab(t){
   line.setStyle({opacity:t==='gen'?.35:.92});
 }
 $('tabDraw').onclick=()=>setTab('draw');
-$('tabGen').onclick=()=>setTab('gen');
+$('tabGen').onclick=()=>{ setTab('gen'); if(!genStart&&myPos){ setGenStart(myPos.ll); $('gStatus').textContent='Partida: a sua localização (toque no mapa para mudar).'; } };
 $('gGo').onclick=generate;
 
 map.on('click',e=>{ if(tab==='draw') addPoint(e.latlng); else setGenStart(e.latlng); });
@@ -532,12 +535,42 @@ document.querySelectorAll('#profileRow button').forEach(b=>b.onclick=()=>{
 });
 $('pace').oninput=render;
 
-$('locate').onclick=()=>{
+/* ---------------- a minha localização ---------------- */
+let myPos=null, meMk=null, meAcc=null, firstFix=true;
+const meIcon=L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-10],html:'<div class="me"><span></span></div>'});
+function centerOn(ll,z){
+  z=Math.max(map.getZoom(),z||16);
+  if(innerWidth<=600){ const off=$('panel').offsetHeight/2; map.setView(map.unproject(map.project(ll,z).add([0,off]),z),z); }
+  else map.setView(ll,z);
+}
+function meHtml(){
+  const d=document.createElement('div'); d.className='pp';
+  d.innerHTML=`<b>Está aqui</b><span>Precisão de cerca de ${Math.round(myPos.acc)} m</span>
+    <button data-a="add">➕ Juntar ao percurso</button><button data-a="start">🏁 Partida da volta</button>`;
+  d.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation(); map.closePopup();
+    if(b.dataset.a==='add'){ setTab('draw'); addPoint(myPos.ll); }
+    else { setTab('gen'); setGenStart(myPos.ll); $('gStatus').textContent='Partida: a sua localização. Defina a distância e carregue em Gerar.'; }});
+  return d;
+}
+function onPos(p){
+  const ll=L.latLng(p.coords.latitude,p.coords.longitude), acc=p.coords.accuracy||30;
+  myPos={ll,acc};
+  if(!meMk){
+    meAcc=L.circle(ll,{radius:acc,color:'#1971c2',weight:1,fillColor:'#1971c2',fillOpacity:.12,interactive:false}).addTo(map);
+    meMk=L.marker(ll,{icon:meIcon,zIndexOffset:2000,bubblingMouseEvents:false}).addTo(map).bindPopup(meHtml);
+  } else { meMk.setLatLng(ll); meAcc.setLatLng(ll).setRadius(acc); }
+  if(firstFix){ firstFix=false; centerOn(ll,16); setMsg(); }
+}
+function onPosErr(e){
+  if(firstFix) setMsg(e&&e.code===1?'Sem autorização para usar a localização. Ative-a em Definições › Privacidade › Serviços de localização › Safari.':'Não foi possível obter a localização.');
+}
+function startLocation(){
   if(!navigator.geolocation){ setMsg('Localização indisponível neste browser.'); return; }
-  navigator.geolocation.getCurrentPosition(p=>{
-    const ll=L.latLng(p.coords.latitude,p.coords.longitude); map.setView(ll,16);
-    if(tab==='gen') setGenStart(ll);
-  },()=>setMsg('Não foi possível obter a localização.'));
+  navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+}
+$('locate').onclick=()=>{
+  if(myPos){ centerOn(myPos.ll,16); if(tab==='gen') setGenStart(myPos.ll); return; }
+  firstFix=true; startLocation();
 };
 /* ---------------- pesquisa com pins ---------------- */
 const pinLayer=L.layerGroup().addTo(map);
@@ -682,6 +715,7 @@ function save(){ try{ localStorage.setItem('percurso2',JSON.stringify({points,se
 })();
 if(!curLayer) setLayer('map');
 render();
+startLocation();
 </script>
 </body>
 </html>
