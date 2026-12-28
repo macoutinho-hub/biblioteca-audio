@@ -109,6 +109,7 @@
       <button type="button" id="qClear" class="hidden" title="Limpar pesquisa">✕</button>
     </form>
     <div id="qRes" class="qres hidden"></div>
+    <button type="button" id="qMore" class="hidden" style="margin-top:6px;width:100%"></button>
     <div class="tabs">
       <button id="tabDraw" class="on">✏️ Desenhar</button>
       <button id="tabGen">🎯 Gerar volta</button>
@@ -584,8 +585,8 @@ async function overpass(k,v){
   }).filter(x=>!isNaN(x.ll.lat)).sort((a,b2)=>map.distance(c,a.ll)-map.distance(c,b2.ll)).slice(0,25);
 }
 function distTxt(ll){const d=map.distance(map.getCenter(),ll);return d<1000?Math.round(d/10)*10+' m':fmt(d/1000,1)+' km';}
-function showResults(list,info){
-  results=list; selPin=-1; pinLayer.clearLayers();
+function showResults(list,info,go){
+  results=list; selPin=-1; pinLayer.clearLayers(); $('qMore').classList.add('hidden');
   const box=$('qRes'); box.classList.remove('hidden');
   if(!list.length){ box.innerHTML=`<div class="info">${info||'Sem resultados nesta zona.'}</div>`; return; }
   box.innerHTML=(info?`<div class="info">${info}</div>`:'')+list.map((r,k)=>`<div class="it" data-k="${k}"><div class="n">${k+1}</div><div><b>${esc(r.name)}</b><span>${esc(r.addr||'')}${r.addr?' · ':''}${distTxt(r.ll)}</span></div></div>`).join('');
@@ -595,8 +596,8 @@ function showResults(list,info){
     r.mk.bindPopup(()=>popupHtml(k),{closeButton:true,autoPanPaddingBottomRight:[20,innerWidth<=600?$('panel').offsetHeight+20:20]});
     r.mk.on('click',()=>selectResult(k,false));
   });
-  if(list.length===1) selectResult(0,true);
-  else fitPath(list.map(r=>r.ll));
+  if(go==='first'||list.length===1) selectResult(0,true);
+  else if(go==='all') fitPath(list.map(r=>r.ll));
 }
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function popupHtml(k){
@@ -618,7 +619,10 @@ function selectResult(k,fly){
   selPin=k; r.mk.setIcon(pinIcon(k+1,true));
   $('qRes').querySelectorAll('.it').forEach(el=>el.classList.toggle('sel',+el.dataset.k===k));
   if(fly){
-    const z=Math.max(map.getZoom(),16), mobile=innerWidth<=600;
+    $('qRes').classList.add('hidden');
+    const more=$('qMore'); const n=results.filter(x=>!x.gone).length;
+    if(n>1){ more.textContent=`▾ Ver os ${n} resultados`; more.classList.remove('hidden'); }
+    const z=Math.max(map.getZoom(),17), mobile=innerWidth<=600;
     if(mobile){ const off=$('panel').offsetHeight/2; const pt=map.project(r.ll,z).add([0,off]); map.setView(map.unproject(pt,z),z); }
     else map.setView(r.ll,z);
     setTimeout(()=>r.mk.openPopup(),250);
@@ -631,10 +635,10 @@ async function runSearch(q,final){
   try{
     if(CATS[n]){
       const [k,v]=CATS[n]; const list=await overpass(k,v); if(seq!==qSeq) return;
-      showResults(list, list.length?`${list.length} resultado${list.length>1?'s':''} perto da zona do mapa`:`Nenhum «${esc(q)}» nesta zona. Afaste o mapa ou desloque-o e procure outra vez.`);
+      showResults(list, list.length?`${list.length} resultado${list.length>1?'s':''} perto da zona do mapa`:`Nenhum «${esc(q)}» nesta zona. Afaste o mapa ou desloque-o e procure outra vez.`, 'all');
     } else {
       const list=await photon(q); if(seq!==qSeq) return;
-      showResults(list);
+      showResults(list, null, final?'first':null);
     }
     setMsg();
   }catch(err){ if(seq===qSeq){ $('qRes').innerHTML='<div class="info">Pesquisa indisponível de momento.</div>'; } }
@@ -645,7 +649,8 @@ $('q').addEventListener('input',()=>{
   qTimer=setTimeout(()=>runSearch(q,false),450);
 });
 $('searchForm').onsubmit=e=>{ e.preventDefault(); clearTimeout(qTimer); $('q').blur(); runSearch($('q').value,true); };
-$('qClear').onclick=()=>{ $('q').value=''; $('qClear').classList.add('hidden'); $('qRes').classList.add('hidden'); pinLayer.clearLayers(); results=[]; qSeq++; };
+$('qMore').onclick=()=>{ $('qRes').classList.remove('hidden'); $('qMore').classList.add('hidden'); };
+$('qClear').onclick=()=>{ $('qMore').classList.add('hidden'); $('q').value=''; $('qClear').classList.add('hidden'); $('qRes').classList.add('hidden'); pinLayer.clearLayers(); results=[]; qSeq++; };
 $('gpx').onclick=()=>{
   const path=fullPath(); if(path.length<2){ setMsg('Desenhe pelo menos dois pontos.'); return; }
   const ek=p=>elevCache.get(p.lat.toFixed(4)+','+p.lng.toFixed(4));
